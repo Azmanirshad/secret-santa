@@ -49,6 +49,7 @@ export default function App() {
           <Route path="/privacy" element={<Privacy />} />
           <Route path="/terms" element={<Terms />} />
           <Route path="/stats" element={<Stats />} />
+          <Route path="/return" element={<Return />} />
           <Route path="/return/:token" element={<Return />} />
           {Promo && <Route path="/promo/:kind" element={<Suspense fallback={null}><Promo /></Suspense>} />}
           <Route path="/create" element={<CreateRoom />} />

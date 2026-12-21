@@ -63,7 +63,8 @@ since 21 Dec 2026; previously loaded from Google Fonts).
 | | `wishlist_items` / `wishlist_profiles` | title, link, note / interests, colours, notes | **Owner and their Santa only** |
 | | `messages` | body, anonymous, author_id (null if anonymous) | Room members |
 | | `message_authors` | who wrote an anonymous message | **Only the author** |
-| | `return_tokens` | SHA-256 of a participant's return link (only if they made one) | **Nobody** via the API; used only to move their place to another browser |
+| | `return_tokens` | SHA-256 of a participant's return code (room code + 8-character personal code; only if they made one) | **Nobody** via the API; used only to move their place to another browser |
+| | `return_attempts` | guest ID and time of each wrong return code; deleted after 1 hour | **Nobody** via the API; only used to limit guessing to 10 wrong codes per hour |
 | | `room_bans` | guest ID of someone the host removed, and when | **Nobody** via the API; only used to stop them rejoining that room |
 | Browser | `localStorage` | session token; last name and country | The user's own browser |
 
@@ -166,6 +167,7 @@ representative is needed. For EU users the same exemption applies.
 
 | Date | Change |
 |---|---|
+| 21 Dec 2026 | Return codes: the return link is now the room code plus an 8-character personal code (40 random bits) that can be typed on the "Get back in" page. Wrong codes are counted per guest session in `return_attempts` (deleted after 1 hour) and limited to 10 per hour. Old links still work. Privacy Policy v1.3. |
 | 21 Dec 2026 | Return links: a participant can make a private link to get back in from another device. Only its SHA-256 is stored (`return_tokens`), deleted with the participant. Privacy Policy v1.2. |
 | 21 Dec 2026 | Daily total of rooms created added to `visit_counts` (one number per day, nothing copied from the room). Shown with visits on the owner's private stats page. |
 | 21 Dec 2026 | Added an anonymous daily visit counter (one number per day, no identifiers). Privacy Policy §4 updated. |

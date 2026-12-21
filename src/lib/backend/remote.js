@@ -244,6 +244,7 @@ export const startDemo = null // The demo room is preview-only.
 export const createReturnLink = (room) => rpc('create_return_link', { p_room: room.id })
 export async function openReturnLink(token) {
   const code = await rpc('use_return_link', { p_token: token })
+  if (!code) throw new Error('That code doesn’t match. Check the room code and your personal code, or ask for a new one in your room.')
   roomCache.clear()
   return code
 }

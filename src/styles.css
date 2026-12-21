@@ -874,3 +874,27 @@ a.action-card:hover { background: var(--glass-bg), rgb(34 42 70 / 0.6); border-c
 .return-input { width: 100%; padding: 11px 12px; border-radius: 12px; border: 1px solid rgb(255 255 255 / .18); background: var(--well, rgb(0 0 0 / .25)); color: #fff; font: inherit; font-size: 13px; }
 .return-page { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 36px 24px; }
 .return-page h1 { font-size: 26px; margin: 4px 0 0; }
+.return-codes { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.return-codes > div { display: flex; flex-direction: column; gap: 4px; padding: 12px; border-radius: 14px; background: var(--well, rgb(0 0 0 / .25)); border: 1px solid rgb(255 255 255 / .12); text-align: center; }
+.return-codes small { font-size: 12px; color: rgb(255 255 255 / .7); }
+.return-codes strong { font-size: 20px; letter-spacing: .12em; font-variant-numeric: tabular-nums; }
+.return-form { display: flex; flex-direction: column; gap: 14px; width: 100%; text-align: left; }
+.back-in-link { text-align: center; margin: 18px 0 0; }
+.return-codes.single { grid-template-columns: 1fr; }
+.return-link-label { display: flex; flex-direction: column; gap: 6px; }
+.return-link-label small { font-size: 12px; color: rgb(255 255 255 / .7); }
+.popup { position: fixed; inset: 0; margin: auto; height: fit-content; width: min(440px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); overflow-y: auto; padding: 28px 22px 22px; border-radius: 24px; border: 1px solid rgb(255 255 255 / .18); background: linear-gradient(160deg, rgb(38 46 84 / .97), rgb(16 21 42 / .97)); color: #fff; box-shadow: 0 30px 80px rgb(0 0 0 / .6); text-align: center; }
+.popup[open] { display: flex; flex-direction: column; gap: 12px; animation: popup-in .28s cubic-bezier(.2,.9,.3,1.2); }
+.popup::backdrop { background: rgb(5 8 20 / .65); backdrop-filter: blur(6px); }
+.popup h2 { margin: 4px 0 0; font-size: 22px; }
+.popup > p { margin: 0; }
+.popup > .action-icon { align-self: center; }
+.popup .button-row { justify-content: center; flex-wrap: wrap; gap: 8px; }
+.popup .button-row .btn { flex: 1 1 auto; }
+.popup h2:focus { outline: none; }
+.popup-close { position: absolute; top: 12px; right: 12px; }
+.popup-save { display: flex; flex-direction: column; gap: 10px; margin-top: 6px; padding-top: 16px; border-top: 1px solid rgb(255 255 255 / .12); text-align: left; }
+.popup-save h3 { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 17px; }
+.popup-save p { margin: 0; }
+@keyframes popup-in { from { opacity: 0; transform: translateY(16px) scale(.96); } }
+@media (prefers-reduced-motion: reduce) { .popup[open] { animation: none; } }

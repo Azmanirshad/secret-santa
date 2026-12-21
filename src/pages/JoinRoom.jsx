@@ -54,7 +54,7 @@ export default function JoinRoom() {
     const joined = await run(() => joinRoom(normaliseCode(code), person))
     if (joined) {
       saveGuest(person)
-      navigate(`/room/${joined}`)
+      navigate(`/room/${joined}`, { state: { joined: true } })
     }
   }
 
@@ -109,6 +109,8 @@ export default function JoinRoom() {
           {busy ? <span className="spinner small" aria-hidden="true" /> : <Users size={18} />} {busy ? 'Joining…' : 'Join Room'}
         </button>
       </FadeUp>
+
+      <p className="back-in-link small muted">Joined before on another phone? <Link to="/return" state={{ room: normaliseCode(code) }}>Get back in with your personal code</Link></p>
 
       {canUseDemo && (
         <FadeUp delay={0.2} className="card demo-card">

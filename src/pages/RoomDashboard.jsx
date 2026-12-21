@@ -9,6 +9,7 @@ import { BackBar, PageShell, RoomGate, StatusPill, useAction, useRoom } from '..
 import { countdownLabel, daysUntil, longDate, money } from '../lib/format'
 import { addSampleFriends, canAddSamples, canUseReturnLinks, drawNames, leaveRoom, removeParticipant } from '../lib/api'
 import ReturnLinkCard from '../components/ReturnLinkCard'
+import WelcomePopup from '../components/WelcomePopup'
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 
@@ -33,9 +34,11 @@ function Dashboard() {
   const [copied, copy] = useCopy()
   const { run, busy, error } = useAction()
   const [notice, setNotice] = useState(
-    location.state?.created ? 'Your room is ready! Share the code with your friends.'
-      : location.state?.returned ? `Welcome back, ${me.name}! You’re in the room as yourself.` : '',
+    location.state?.returned ? `Welcome back, ${me.name}! You’re in the room as yourself.` : '',
   )
+  // Shown once after creating or joining; clearing the history state stops it coming back on refresh.
+  const [popup, setPopup] = useState(location.state?.created ? 'created' : location.state?.joined ? 'joined' : null)
+  const closePopup = () => { setPopup(null); navigate(location.pathname, { replace: true, state: {} }) }
   const [drawing, setDrawing] = useState(null) // null | 'shuffling' | 'done'
 
   const inviteLink = `${window.location.origin}${window.location.pathname}#/join/${code}`
@@ -73,6 +76,7 @@ function Dashboard() {
 
   return (
     <PageShell>
+      {popup && <WelcomePopup kind={popup} room={room} me={me} inviteLink={inviteLink} onClose={closePopup} />}
       <DrawOverlay open={drawing !== null} done={drawing === 'done'} participants={room.participants} />
       <motion.div className="dashboard" variants={stagger(0.08)} initial="hidden" animate="show">
         <motion.section variants={rise} className="card room-card" aria-labelledby="room-title">

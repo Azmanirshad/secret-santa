@@ -177,25 +177,37 @@ const room4 = (await as('host', `select id from public.rooms where code = $1`, [
 await as('host', `select public.draw_names($1)`, [room4])
 const bobMatch = (await as('bob', `select recipient_id from public.assignments where room_id = $1`, [room4])).rows[0].recipient_id
 const tok = (await as('bob', `select public.create_return_link($1) as t`, [room4])).rows[0]?.t
-ok('member gets a return link', typeof tok === 'string' && tok.length === 64)
+ok('member gets a return code: room code + 8-character personal code', new RegExp(`^${code4}-[A-HJ-NP-Z2-9]{4}-[A-HJ-NP-Z2-9]{4}$`).test(tok ?? ''))
 ok('outsider cannot make a return link', !!(await as('fay', `select public.create_return_link($1)`, [room4])).error)
 ok('nobody can read return links', !!(await as('bob', `select * from public.return_tokens`)).error)
 ok('visitors (no session) cannot use return links', !!(await (async () => { await db.exec('set role anon'); try { await db.query(`select public.use_return_link($1)`, [tok]) } catch (e) { return e.message } finally { await db.exec('reset role') } })()))
-ok('wrong return link refused', /doesn.t work/.test((await as('fay', `select public.use_return_link('nope')`)).error ?? ''))
-ok('opening the link on a new device returns the room', (await as('fay', `select public.use_return_link($1) as c`, [tok])).rows?.[0]?.c === code4)
+ok('wrong return code refused', (await as('fay', `select public.use_return_link('nope') as c`)).rows?.[0]?.c === null)
+ok('wrong tries are not readable', !!(await as('fay', `select * from public.return_attempts`)).error)
+ok('typed code works in lower case with spaces', (await as('fay', `select public.use_return_link($1) as c`, [' ' + tok.toLowerCase().replaceAll('-', ' ') + ' '])).rows?.[0]?.c === code4)
 ok('new device is now Bob and sees Bob\'s match', (await as('fay', `select recipient_id from public.assignments where room_id = $1`, [room4])).rows?.[0]?.recipient_id === bobMatch)
 ok('old device no longer has the room', (await as('bob', `select * from public.rooms where id = $1`, [room4])).rows.length === 0)
 ok('same link moves Bob back to the first device', (await as('bob', `select public.use_return_link($1) as c`, [tok])).rows?.[0]?.c === code4 && (await as('bob', `select * from public.assignments where room_id = $1`, [room4])).rows.length === 1)
 ok('a browser already in the room as someone else is refused', /already in that room/.test((await as('cat', `select public.use_return_link($1)`, [tok])).error ?? ''))
 const tok2 = (await as('bob', `select public.create_return_link($1) as t`, [room4])).rows[0].t
-ok('making a new link disables the old one', /doesn.t work/.test((await as('gus', `select public.use_return_link($1)`, [tok])).error ?? '') && !!tok2)
+ok('making a new code disables the old one', (await as('gus', `select public.use_return_link($1) as c`, [tok])).rows?.[0]?.c === null && !!tok2)
 const hostTok = (await as('host', `select public.create_return_link($1) as t`, [room4])).rows[0].t
 await as('gus', `select public.use_return_link($1)`, [hostTok])
 ok('host link moves host powers to the new device', !(await as('gus', `select public.draw_names($1)`, [room4])).error)
 ok('old host device loses host powers', !!(await as('host', `select public.draw_names($1)`, [room4])).error)
 const eveTok = (await as('eve', `select public.create_return_link($1) as t`, [room4])).rows[0].t
 await as('gus', `select public.remove_participant(id) from public.participants where room_id = $1 and name = 'Eve'`, [room4])
-ok('removed person\'s return link stops working', /doesn.t work/.test((await as('hal', `select public.use_return_link($1)`, [eveTok])).error ?? ''))
+ok('removed person\'s return code stops working', (await as('hal', `select public.use_return_link($1) as c`, [eveTok])).rows?.[0]?.c === null)
+// Old 64-character links made before personal codes still work.
+const bobPid = (await db.query(`select id from public.participants where room_id = $1 and name = 'Bob'`, [room4])).rows[0].id
+const legacy = 'ab'.repeat(32)
+await db.query(`update public.return_tokens set token_hash = sha256(convert_to($1, 'UTF8')) where participant_id = $2`, [legacy, bobPid])
+ok('old 64-character links still work', (await as('hal', `select public.use_return_link($1) as c`, [legacy])).rows?.[0]?.c === code4)
+// Guessing limit: 10 wrong codes an hour per guest session, then even the right code is refused.
+users.ivy = 'aaaaaaaa-0000-0000-0000-00000000000a'; await db.query('insert into auth.users (id) values ($1)', [users.ivy])
+for (let i = 0; i < 10; i++) await as('ivy', `select public.use_return_link($1)`, [`${code4}-AAAA-AAA${'ABCDEFGHJK'[i]}`])
+ok('11th try within an hour is blocked', /Too many wrong codes/.test((await as('ivy', `select public.use_return_link($1)`, [legacy])).error ?? ''))
+await db.query(`update public.return_attempts set at = now() - interval '61 minutes' where user_id = $1`, [users.ivy])
+ok('tries reset after an hour', (await as('ivy', `select public.use_return_link($1) as c`, [legacy])).rows?.[0]?.c === code4)
 console.log(results.join('\n'))
 const failed = results.filter(r => r.startsWith('FAIL')).length
 console.log(`${results.length - failed}/${results.length} passed`)

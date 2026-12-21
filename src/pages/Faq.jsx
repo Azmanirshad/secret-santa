@@ -7,7 +7,7 @@ import SiteFooter from '../components/SiteFooter'
 
 const questions = [
   ['Do my friends need an account?', 'No. They open your invite link or type the room code, then enter their name and country. That’s it.'],
-  ['How do I get back to my room later?', 'Open SecretSanta in the same browser: your rooms are listed on the home page, and the invite link or room code takes you straight back in. To use another phone or browser (or if you clear your history), tap “Get my return link” in your room and save the link somewhere safe. Opening it anywhere puts you back in as yourself.'],
+  ['How do I get back to my room later?', 'Open SecretSanta in the same browser: your rooms are listed on the home page, and the invite link or room code takes you straight back in. To use another phone or browser (or if you clear your history), tap “Get my return code” in your room and save the room code and your personal code (they come with a link too). On any phone, open the link, or tap “Get back in with your personal code” on the Join page and type both codes. You’re back in as yourself.'],
   ['Can people join from different countries?', 'Yes. The room is online, and the exchange date is shown in each person’s own date format. It works on phones, tablets and computers.'],
   ['Can the host see everybody’s match?', 'No. Each person sees only who they are buying for. The host sees whether names have been drawn, not who has who.'],
   ['How is the draw fair?', 'Names are shuffled at random. Everyone gives exactly one gift and receives exactly one, and nobody can draw themselves.'],
