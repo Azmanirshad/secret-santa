@@ -24,7 +24,7 @@ Tester: the operator, with Claude Code (AI coding assistant). Target: Supabase p
 | Suite | Result |
 |---|---|
 | Database rules (both migrations) | **44 / 44 passed** |
-| Live attack tests (production, before migration 2 was applied) | **54 / 55 passed.** The one failure: `delete_room` was not yet deployed |
+| Live attack tests (production, after migration 2) | **57 / 57 passed** (an earlier run before migration 2: 54 / 55, only because `delete_room` wasn't deployed yet) |
 | Supabase security advisors | No errors. Warnings reviewed below: all intended, or fixed in migration 2 |
 | `npm audit` (all and production-only) | **0 vulnerabilities** |
 | Secrets scan of the live website bundle and the Git history | **No secret keys** found. Only the public anon key; commits use the GitHub no-reply email |
@@ -81,10 +81,11 @@ recent guests.
 
 ### Outstanding
 
-- [ ] Apply migration 2 to production, then re-run `npm run test:live` and `db advisors` and
-      record the results here.
-- [ ] Confirm the `secretsanta-retention` job appears in `cron.job` on Supabase.
-- [ ] Delete the earlier setup test rooms and their guest sign-ins from production.
+- [x] Migration 2 applied to production on 21 Dec 2026; `npm run test:live` re-run: 57 / 57 passed.
+- [x] `secretsanta-retention` job confirmed in `cron.job` (daily 03:17 UTC, active).
+- [x] All test data deleted from production on 21 Dec 2026: 4 test rooms and 16 test guest
+      sign-ins. Afterwards the database held 0 rooms, 0 participants, 0 messages, 0 wishlist
+      items and 0 users.
 
 ### Known limitations (accepted)
 
