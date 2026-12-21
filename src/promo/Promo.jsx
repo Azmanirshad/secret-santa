@@ -37,5 +37,6 @@ export default function Promo() {
   const { kind } = useParams()
   if (kind === 'og') return <OgImage />
   if (kind === 'reel') return <Reel />
+  if (kind === 'feed') return <Reel format="feed" />
   return <p style={{ padding: 40 }}>Unknown composition.</p>
 }

@@ -1,4 +1,4 @@
-// 30-second 9:16 promo (1080×1920). Every animation is a CSS animation on one timeline, so a
+// 30-second promo: 9:16 reel (1080×1920) or, with format="feed", 4:5 feed post (1080×1350). Every animation is a CSS animation on one timeline, so a
 // recorder can pause them all and seek to any time: window.__seek(seconds).
 // Timings match the voice-over script in docs/marketing/reel-script.md.
 import { Gift, Globe2, Heart, Lock, MessageCircle, Shuffle, Sparkles } from 'lucide-react'
@@ -62,7 +62,14 @@ const COUNTRIES = [
   ['India', 300, 280, 0.45], ['Spain', -150, 500, 0.6], ['Japan', 230, 560, 0.75],
 ]
 
-export default function Reel() {
+// 4:5 frame is shorter: tags go above the globe and below the headline.
+const COUNTRIES_FEED = [
+  ['United Kingdom', -280, -470, 0], ['Sri Lanka', 270, -400, 0.15], ['United States', -300, 290, 0.3],
+  ['India', 310, 250, 0.45], ['Spain', -140, 410, 0.6], ['Japan', 240, 450, 0.75],
+]
+
+export default function Reel({ format = 'reel' }) {
+  const feed = format === 'feed'
   useEffect(() => {
     window.__seek = (t) => {
       for (const a of document.getAnimations()) { a.pause(); a.currentTime = t * 1000 }
@@ -71,14 +78,14 @@ export default function Reel() {
   }, [])
 
   return (
-    <div className="promo-frame reel">
+    <div className={`promo-frame reel reel-${format}`}>
       {/* 1. Hook */}
       <Scene name="hook" className="reel-center">
         <In at={0.1} anim="pop" className="reel-globe"><Globe2 /></In>
         <In at={0.25} as="h1" className="reel-h1">Your friends live</In>
         <In at={0.55} as="h1" className="reel-h1"><span className="accent">all over the world?</span></In>
         <div className="reel-chips">
-          {COUNTRIES.map(([name, x, y, d]) => (
+          {(feed ? COUNTRIES_FEED : COUNTRIES).map(([name, x, y, d]) => (
             <In key={name} at={1.1 + d} anim="pop" className="reel-chip" style={{ left: `calc(50% + ${x}px)`, top: `calc(50% + ${y}px)` }}>{name}</In>
           ))}
         </div>
