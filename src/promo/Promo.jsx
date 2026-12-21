@@ -3,6 +3,7 @@
 import { Gift, Globe2, Lock, Sparkles } from 'lucide-react'
 import { useParams } from 'react-router-dom'
 import SantaScene from '../components/SantaScene'
+import Reel from './Reel'
 import './promo.css'
 
 function Brand({ size = 'md' }) {
@@ -35,5 +36,6 @@ function OgImage() {
 export default function Promo() {
   const { kind } = useParams()
   if (kind === 'og') return <OgImage />
+  if (kind === 'reel') return <Reel />
   return <p style={{ padding: 40 }}>Unknown composition.</p>
 }

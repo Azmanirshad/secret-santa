@@ -1,0 +1,85 @@
+/* 9:16 promo reel, 1080×1920. Instagram covers roughly the top 220px and bottom 380px with UI,
+   so key content stays between y≈220 and y≈1540. */
+.reel { position: fixed; inset: 0; width: 1080px; height: 1920px; z-index: 5; font-family: Poppins, system-ui, sans-serif;
+  background: radial-gradient(ellipse at 50% 30%, rgb(242 201 76 / .08), transparent 60%), radial-gradient(ellipse at 0% 100%, rgb(193 18 31 / .22), transparent 55%); }
+.reel .accent { color: var(--red-text); }
+
+/* scenes: fade in at --start, out at --end */
+.reel-scene { position: absolute; inset: 0; opacity: 0;
+  animation: reel-fade-in .45s ease-out var(--start) both, reel-fade-out .4s ease-in calc(var(--end) - .4s) forwards; }
+.reel-center { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 28px; padding: 0 80px 160px; }
+@keyframes reel-fade-in { from { opacity: 0 } to { opacity: 1 } }
+@keyframes reel-fade-out { from { opacity: 1 } to { opacity: 0 } }
+
+/* entrances, starting at --at */
+.reel-in { animation-delay: var(--at); animation-fill-mode: both; }
+.reel-up { animation-name: reel-up; animation-duration: .6s; animation-timing-function: cubic-bezier(.2,.8,.2,1); }
+.reel-pop { animation-name: reel-pop; animation-duration: .55s; animation-timing-function: cubic-bezier(.2,.9,.3,1.3); }
+.reel-rise { animation-name: reel-rise; animation-duration: 1s; animation-timing-function: cubic-bezier(.2,.8,.2,1); }
+@keyframes reel-up { from { opacity: 0; transform: translateY(50px); filter: blur(6px) } to { opacity: 1; transform: none; filter: none } }
+@keyframes reel-pop { from { opacity: 0; transform: scale(.4) } 70% { opacity: 1 } to { opacity: 1; transform: scale(1) } }
+@keyframes reel-rise { from { opacity: 0; transform: translateY(260px) } to { opacity: 1; transform: none } }
+
+.reel-h1 { margin: 0; font-size: 104px; font-weight: 800; line-height: 1.04; letter-spacing: -0.035em; }
+.reel-h2 { margin: 0; font-size: 80px; font-weight: 800; line-height: 1.05; letter-spacing: -0.03em; }
+.reel-sub { margin: 0; font-size: 40px; font-weight: 500; color: #d7dbe5; }
+.reel-lede { margin: 0; max-width: 820px; font-size: 52px; line-height: 1.25; font-weight: 500; color: #e6e9f0; }
+.reel-lede strong { color: var(--gold); font-weight: 700; }
+
+/* hook */
+.reel-globe { width: 150px; height: 150px; display: grid; place-items: center; border-radius: 44px; background: rgb(27 67 50 / .9); box-shadow: 0 0 80px rgb(46 160 90 / .35); margin-bottom: 20px; }
+.reel-globe svg { width: 84px; height: 84px; color: #9be3b6; }
+.reel-chips { position: absolute; inset: 0; pointer-events: none; }
+.reel-chip { position: absolute; translate: -50% -50%; padding: 16px 30px; border-radius: 999px; font-size: 34px; font-weight: 600; white-space: nowrap;
+  background: rgb(255 255 255 / .12); border: 1.5px solid rgb(255 255 255 / .28); backdrop-filter: blur(18px); box-shadow: 0 10px 30px rgb(0 0 0 / .3); }
+
+/* brand */
+.reel-logo { width: 190px; height: 190px; display: grid; place-items: center; border-radius: 54px; background: var(--red); box-shadow: 0 0 120px rgb(193 18 31 / .6), 0 24px 50px rgb(0 0 0 / .4); }
+.reel-logo svg { width: 110px; height: 110px; color: #fff; }
+.reel-logo.small { width: 130px; height: 130px; border-radius: 38px; }
+.reel-logo.small svg { width: 76px; height: 76px; }
+.reel-wordmark { margin: 0; font-size: 124px; font-weight: 800; letter-spacing: -0.04em; line-height: 1; }
+.reel-pill { display: inline-flex; align-items: center; gap: 14px; padding: 18px 34px; border-radius: 999px; font-size: 38px; font-weight: 600;
+  background: rgb(242 201 76 / .14); border: 2px solid rgb(242 201 76 / .5); color: var(--gold); }
+.reel-pill svg { width: 38px; height: 38px; }
+
+/* step titles */
+.reel-step { position: absolute; top: 250px; left: 0; right: 0; display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center; }
+.reel-step-badge { position: relative; display: grid; place-items: center; width: 96px; height: 96px; border-radius: 30px; background: var(--red); box-shadow: 0 0 60px rgb(193 18 31 / .55); margin-bottom: 8px; }
+.reel-step-badge svg { width: 50px; height: 50px; color: #fff; }
+.reel-step-badge span { position: absolute; top: -16px; right: -16px; display: grid; place-items: center; width: 50px; height: 50px; border-radius: 50%;
+  background: var(--gold); color: #2a1a12; font-size: 30px; font-weight: 800; }
+
+/* phone */
+.reel-phone-wrap { position: absolute; left: 0; right: 0; top: 630px; height: 1330px; display: flex; justify-content: center;
+  animation: reel-phone-in .8s cubic-bezier(.2,.8,.2,1) 7s both, reel-phone-out .5s ease-in 25.2s forwards; }
+@keyframes reel-phone-in { from { opacity: 0; transform: translateY(700px) rotate(4deg) } to { opacity: 1; transform: none } }
+@keyframes reel-phone-out { to { opacity: 0; transform: translateY(500px) scale(.9) } }
+.reel-phone { position: relative; width: 604px; height: 1276px; padding: 14px; border-radius: 86px; background: linear-gradient(145deg, #3a4160, #151a2c 40%, #0b0e1a);
+  box-shadow: 0 0 0 3px rgb(255 255 255 / .14), 0 50px 120px rgb(0 0 0 / .65), 0 0 140px rgb(242 201 76 / .12); }
+.reel-display { position: relative; width: 576px; height: 1248px; border-radius: 72px; overflow: hidden; background: #0e1430; }
+.reel-notch { position: absolute; z-index: 3; top: 30px; left: 50%; translate: -50% 0; width: 170px; height: 46px; border-radius: 30px; background: #05060b; }
+.reel-screen { position: absolute; inset: 0; opacity: 0; }
+.reel-screen img { display: block; will-change: transform; }
+.reel-tap { position: absolute; z-index: 4; left: 50%; top: var(--tap-y, 640px); width: 120px; height: 120px; margin: -60px 0 0 -60px; border-radius: 50%;
+  background: rgb(255 255 255 / .55); opacity: 0; animation: reel-tap .7s ease-out var(--at) both; }
+@keyframes reel-tap { 0% { opacity: 0; transform: scale(.3) } 25% { opacity: .9; transform: scale(.6) } 100% { opacity: 0; transform: scale(1.6) } }
+
+.reel-code-chip { position: absolute; top: 40px; left: 50%; margin-left: -300px; rotate: -6deg; padding: 22px 34px; border-radius: 28px; font-size: 58px; font-weight: 800; letter-spacing: .14em;
+  color: #2a1a12; background: var(--cream); box-shadow: 0 24px 50px rgb(0 0 0 / .45), 0 0 80px rgb(242 201 76 / .35);
+  animation: reel-pop .55s cubic-bezier(.2,.9,.3,1.3) var(--at) both, reel-fade-out .3s ease-in 16.1s forwards; }
+.reel-float { position: absolute; display: inline-flex; align-items: center; gap: 14px; padding: 20px 30px; border-radius: 26px; font-size: 36px; font-weight: 700; white-space: nowrap;
+  color: #2a1a12; background: var(--cream); box-shadow: 0 24px 50px rgb(0 0 0 / .45); }
+.reel-float svg { width: 38px; height: 38px; color: var(--red); }
+.reel-float-left { top: 150px; left: 24px; rotate: -5deg; animation: reel-pop .55s cubic-bezier(.2,.9,.3,1.3) var(--at) both, reel-fade-out .3s ease-in 25.1s forwards; }
+.reel-float-right { top: 980px; right: 24px; rotate: 5deg; animation: reel-pop .55s cubic-bezier(.2,.9,.3,1.3) var(--at) both, reel-fade-out .3s ease-in 25.1s forwards; }
+.reel-float-low { top: 150px; animation: reel-pop .55s cubic-bezier(.2,.9,.3,1.3) var(--at) both, reel-fade-out .3s ease-in 21.4s forwards; }
+
+/* call to action */
+.reel-cta { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 26px; padding-top: 230px; }
+.reel-url { font-size: 40px; font-weight: 700; color: #fff; padding: 18px 34px; border-radius: 22px; background: rgb(255 255 255 / .1); border: 1.5px solid rgb(255 255 255 / .25); }
+.reel-bio { font-size: 44px; font-weight: 800; color: #2a1a12; background: var(--gold); padding: 16px 40px; border-radius: 999px; box-shadow: 0 0 60px rgb(242 201 76 / .45); }
+.reel-santa { position: absolute; left: 0; right: 0; bottom: 0; height: 760px; }
+.reel-santa .hero-art { position: absolute; inset: 0; min-height: 0; }
+.reel-santa .santa-wrap { width: 600px; }
+.reel-santa .reveal-badge { display: none; }
