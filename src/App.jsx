@@ -1,0 +1,56 @@
+import { MotionConfig, motion } from 'motion/react'
+import { useEffect } from 'react'
+import { Route, Routes, useLocation } from 'react-router-dom'
+import Home from './pages/Home'
+import Features from './pages/Features'
+import Faq from './pages/Faq'
+import CreateRoom from './pages/CreateRoom'
+import JoinRoom from './pages/JoinRoom'
+import RoomDashboard from './pages/RoomDashboard'
+import Reveal from './pages/Reveal'
+import Chat from './pages/Chat'
+import Wishlist from './pages/Wishlist'
+import RoomSettings from './pages/RoomSettings'
+import NotFound from './pages/NotFound'
+import WinterBackground from './components/WinterBackground'
+import { isSupabaseConfigured } from './lib/supabase'
+
+// Start each new page at the top (unless a link asked to scroll somewhere).
+function ScrollToTop() {
+  const { pathname, state } = useLocation()
+  useEffect(() => {
+    if (!state?.scrollTo) window.scrollTo(0, 0)
+  }, [pathname, state])
+  return null
+}
+
+export default function App() {
+  const location = useLocation()
+  return (
+    // reducedMotion="user": people who turn off animations in their OS settings get none.
+    <MotionConfig reducedMotion="user">
+      {!isSupabaseConfigured && (
+        <div className="setup-banner">Preview mode · Rooms are saved in this browser only until Supabase is connected.</div>
+      )}
+      <ScrollToTop />
+      <WinterBackground />
+      <motion.div key={location.pathname} className="route" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.3 }}>
+        <Routes location={location}>
+          <Route path="/" element={<Home />} />
+          <Route path="/features" element={<Features />} />
+          <Route path="/faq" element={<Faq />} />
+          <Route path="/create" element={<CreateRoom />} />
+          <Route path="/join" element={<JoinRoom />} />
+          <Route path="/join/:code" element={<JoinRoom />} />
+          <Route path="/room/:code" element={<RoomDashboard />} />
+          <Route path="/room/:code/reveal" element={<Reveal />} />
+          <Route path="/room/:code/chat" element={<Chat />} />
+          <Route path="/room/:code/wishlist" element={<Wishlist />} />
+          <Route path="/room/:code/wishlist/:personId" element={<Wishlist />} />
+          <Route path="/room/:code/settings" element={<RoomSettings />} />
+          <Route path="*" element={<NotFound />} />
+        </Routes>
+      </motion.div>
+    </MotionConfig>
+  )
+}
