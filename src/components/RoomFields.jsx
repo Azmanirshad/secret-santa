@@ -39,8 +39,8 @@ export default function RoomFields({ values, errors, onChange }) {
         <Field id="room-date" label="Exchange date" error={errors.date} hint="Shown in everyone’s local format.">
           <input type="date" {...bind('date')} {...describedBy('room-date', errors.date, true)} />
         </Field>
-        <Field id="room-maxParticipants" label="Max people" error={errors.maxParticipants}>
-          <input type="number" inputMode="numeric" min={3} max={100} {...bind('maxParticipants')} {...describedBy('room-maxParticipants', errors.maxParticipants)} />
+        <Field id="room-maxParticipants" label="Room size limit" hint="Nobody else can join once this many are in. You can change it later." error={errors.maxParticipants}>
+          <input type="number" inputMode="numeric" min={3} max={100} {...bind('maxParticipants')} {...describedBy('room-maxParticipants', errors.maxParticipants, true)} />
         </Field>
       </div>
 

@@ -96,6 +96,27 @@ for (const [n, c] of [['host', host], ['cat', cat]]) {
   ok(`${n} ${rec === bobMe ? 'is Bob\'s Santa and sees' : 'is not Bob\'s Santa and cannot see'} his wishlist`, rec === bobMe ? seen === 1 : seen === 0)
 }
 
+// ---- 6b. removing someone after the draw, and blocking rejoin (second room)
+{
+  const { data: c2 } = await host.rpc('create_room', { p_name: 'Security test 2 (safe to ignore)', p_description: '', p_event_date: date, p_budget: 10, p_currency: 'GBP', p_max_participants: 4, p_host_name: 'Host', p_country: '' })
+  for (const [c, n] of [[bob, 'Bob'], [cat, 'Cat'], [eve, 'Eve']]) await c.rpc('join_room', { p_code: c2, p_name: n, p_country: '' })
+  const r2 = (await host.from('rooms').select('id').eq('code', c2).single()).data.id
+  const eveMe = (await eve.rpc('my_participant_id', { p_room: r2 })).data
+  await host.rpc('draw_names', { p_room: r2 })
+  ok('guest: cannot remove others after the draw', deniedStrict(await bob.rpc('remove_participant', { p_participant: eveMe })))
+  const rm = await host.rpc('remove_participant', { p_participant: eveMe })
+  ok('host removes after draw → names redrawn', rm.data === 'redrawn', rm.error?.message ?? rm.data)
+  ok('everyone left still sees exactly one match', (await Promise.all([host, bob, cat].map((c) => c.from('assignments').select('giver_id').eq('room_id', r2)))).every((r) => r.data?.length === 1))
+  const room2 = (await host.from('rooms').select('draw_count, status').eq('id', r2).single()).data
+  ok('room shows it was redrawn', room2?.draw_count === 2 && room2?.status === 'drawn')
+  ok('removed person cannot see the room any more', ((await eve.from('rooms').select('id').eq('id', r2)).data ?? []).length === 0)
+  ok('removed person cannot rejoin', /removed you/.test((await eve.rpc('join_room', { p_code: c2, p_name: 'Eve', p_country: '' })).error?.message ?? ''))
+  ok('nobody can read the removed list', denied(await host.from('room_bans').select('*')))
+  ok('host cannot remove themselves', deniedStrict(await host.rpc('remove_participant', { p_participant: (await host.rpc('my_participant_id', { p_room: r2 })).data })))
+  ok('host cannot set the size limit below the people already in', deniedStrict(await host.rpc('update_room', { p_room: r2, p_name: 'x', p_description: '', p_event_date: date, p_budget: 1, p_currency: 'GBP', p_max_participants: 2 })))
+  await host.rpc('delete_room', { p_room: r2 })
+}
+
 // ---- 7. host deletes: everything really goes
 const del = await host.rpc('delete_room', { p_room: room })
 if (del.error && /function|schema cache/i.test(del.error.message)) {

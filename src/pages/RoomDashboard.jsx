@@ -54,6 +54,19 @@ function Dashboard() {
     setNotice('Names are drawn! Everyone can now see who they’re buying for.')
   }
 
+  const remove = async (person) => {
+    const afterDraw = room.status === 'drawn'
+    const left = room.participants.length - 1
+    const what = !afterDraw ? ''
+      : left >= 3 ? '\n\nNames will be redrawn for everyone else, so everyone gets a new match.'
+      : '\n\nOnly 2 people would be left, so the draw will be cancelled until more people join.'
+    if (!window.confirm(`Remove ${person.name} from the room?${what}\n\nThey won’t be able to join this room again.`)) return
+    const result = await run(() => removeParticipant(room, person.id))
+    if (result === 'redrawn') setNotice(`${person.name} was removed and names were redrawn. Everyone has a new match.`)
+    else if (result === 'reopened') setNotice(`${person.name} was removed. The draw was cancelled because fewer than 3 people are left.`)
+    else if (result) setNotice(`${person.name} was removed from the room.`)
+  }
+
   return (
     <PageShell>
       <DrawOverlay open={drawing !== null} done={drawing === 'done'} participants={room.participants} />
@@ -96,8 +109,16 @@ function Dashboard() {
 
           <div className="section-row">
             <h2>Participants ({room.participants.length})</h2>
-            <span className="muted">{room.participants.length} / {room.maxParticipants}</span>
+            <span className={room.participants.length >= room.maxParticipants ? 'pill pill-gold' : 'muted'}
+              title="People in the room / room size limit">
+              {room.participants.length >= room.maxParticipants ? 'Full · ' : ''}{room.participants.length} / {room.maxParticipants}
+            </span>
           </div>
+          {isHost && room.status === 'open' && room.participants.length >= room.maxParticipants && (
+            <p className="muted small room-full-note">
+              The room is full, so nobody else can join. <Link to={`/room/${code}/settings`}>Change the size limit</Link>
+            </p>
+          )}
           <ul className="people">
             <AnimatePresence initial={false}>
               {room.participants.map((p) => (
@@ -109,9 +130,9 @@ function Dashboard() {
                     <small>{p.country || 'Somewhere festive'}{p.isSample && ' · sample'}</small>
                   </span>
                   {p.id === room.hostId && <span className="pill pill-gold">Host</span>}
-                  {isHost && room.status === 'open' && p.id !== room.hostId && (
+                  {isHost && room.status !== 'closed' && p.id !== room.hostId && (
                     <button type="button" className="icon-btn small" aria-label={`Remove ${p.name}`} disabled={busy}
-                      onClick={() => window.confirm(`Remove ${p.name} from the room?`) && run(() => removeParticipant(room, p.id))}>
+                      onClick={() => remove(p)}>
                       <X size={16} />
                     </button>
                   )}
@@ -171,7 +192,10 @@ function Dashboard() {
             {room.status === 'drawn' && recipient ? (
               <Link to={`/room/${code}/reveal`} className="card action-card highlight">
                 <span className="action-icon red jiggle"><Gift size={22} /></span>
-                <span><strong>Your Secret Santa</strong><small>Open your gift to see who you have</small></span>
+                <span>
+                  <strong>Your Secret Santa</strong>
+                  <small>{room.drawCount > 1 ? 'Names were redrawn. Check your new match' : 'Open your gift to see who you have'}</small>
+                </span>
                 <ChevronRight size={20} />
               </Link>
             ) : (

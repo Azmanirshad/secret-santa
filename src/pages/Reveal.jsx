@@ -37,6 +37,7 @@ function RevealCard() {
             </button>
             <h1 id="reveal-title">Your Secret Santa</h1>
             <p className="muted">This is just for you — keep it a secret!</p>
+            {room.drawCount > 1 && <p className="pill pill-gold reveal-redrawn">Names were redrawn, so this may be a new match</p>}
 
             <AnimatePresence mode="wait">
               {opened ? (

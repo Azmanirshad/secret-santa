@@ -155,6 +155,7 @@ export function joinRoom(code, { name, country }) {
       existing.country = country
       return code
     }
+    if (room.banned?.includes(s.me.id)) throw new Error('The host removed you from this room, so you can’t join it again.')
     if (room.status === 'closed') throw new Error('This room has been closed by the host.')
     if (room.status === 'drawn') throw new Error('Names have already been drawn in this room, so it can’t take new people.')
     if (room.participants.length >= room.maxParticipants) throw new Error('This room is full.')
@@ -172,15 +173,25 @@ export function leaveRoom(code) {
   })
 }
 
+// Before the draw: just removes them. After the draw: names are redrawn for everyone left,
+// or the room goes back to "not drawn yet" if fewer than 3 remain. Removed people can't rejoin.
+// Returns 'removed', 'redrawn' or 'reopened' (same as the database function).
 export function removeParticipant(code, participantId) {
-  update((s) => {
+  return update((s) => {
     const room = requireRoom(s, code)
     requireHost(s, room)
-    if (room.status !== 'open') throw new Error('People can’t be removed after the draw.')
+    if (room.status === 'closed') throw new Error('This room is closed.')
     if (participantId === room.hostId) throw new Error('The host can’t be removed.')
     room.participants = room.participants.filter((p) => p.id !== participantId)
+    room.banned = [...(room.banned ?? []), participantId]
     delete room.wishlists[participantId]
     delete room.profiles[participantId]
+    if (room.status !== 'drawn') return 'removed'
+    if (room.participants.length >= 3) { redraw(room); return 'redrawn' }
+    room.assignments = {}
+    room.status = 'open'
+    room.drawnAt = null
+    return 'reopened'
   })
 }
 
@@ -222,12 +233,17 @@ export function drawNames(code) {
     requireHost(s, room)
     if (room.status === 'closed') throw new Error('This room is closed.')
     if (room.participants.length < 3) throw new Error('You need at least 3 people to draw names.')
-    const givers = room.participants.map((p) => p.id)
-    const recipients = derange(givers)
-    room.assignments = Object.fromEntries(givers.map((id, i) => [id, recipients[i]]))
-    room.status = 'drawn'
-    room.drawnAt = now()
+    redraw(room)
   })
+}
+
+function redraw(room) {
+  const givers = room.participants.map((p) => p.id)
+  const recipients = derange(givers)
+  room.assignments = Object.fromEntries(givers.map((id, i) => [id, recipients[i]]))
+  room.status = 'drawn'
+  room.drawnAt = now()
+  room.drawCount = (room.drawCount ?? 0) + 1
 }
 
 // ---------- wishlists & profiles ----------

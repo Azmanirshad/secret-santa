@@ -816,3 +816,8 @@ a.action-card:hover { background: var(--glass-bg), rgb(34 42 70 / 0.6); border-c
   .legal-table td { display: block; border: 0; padding: 2px 0; }
   .legal-table td:first-child { font-weight: 600; }
 }
+
+/* room size + redraw notes */
+.room-full-note { margin: -4px 0 10px; }
+.room-full-note a { color: var(--gold); }
+.reveal-redrawn { display: inline-block; margin: 0 auto 6px; }

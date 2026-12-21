@@ -106,6 +106,38 @@ ok('retention deletes rooms 60 days after the exchange', ret.rooms_deleted === 1
 ok('retention deletes old guest sign-ins that are in no room', ret.guests_deleted === 1)
 ok('retention keeps recent guest sign-ins', Number((await db.query(`select count(*) as n from auth.users where id = $1`, [users.bob])).rows[0].n) === 1)
 
+
+// ---- removing people (before and after the draw) and blocking rejoin
+users.dan = '66666666-6666-6666-6666-666666666666'
+await db.query('insert into auth.users (id) values ($1)', [users.dan])
+const code3 = (await as('host', `select public.create_room('Removal test','', current_date + 9, 20, 'GBP', 8, 'Host', 'UK') as c`)).rows[0].c
+for (const [u, n] of [['bob', 'Bob'], ['cat', 'Cat'], ['dan', 'Dan'], ['eve', 'Eve']]) await as(u, `select public.join_room($1, $2, '')`, [code3, n])
+const room3 = (await as('host', `select id from public.rooms where code = $1`, [code3])).rows[0].id
+const pid = async (u) => (await as(u, `select public.my_participant_id($1) as p`, [room3])).rows[0].p
+const evePid = await pid('eve')
+ok('guest cannot remove others', /Only the host/.test((await as('bob', `select public.remove_participant($1)`, [evePid])).error ?? ''))
+ok('host removes before draw', (await as('host', `select public.remove_participant($1) as r`, [evePid])).rows?.[0]?.r === 'removed')
+ok('removed person cannot rejoin', /removed you/.test((await as('eve', `select public.join_room($1, 'Eve again', '')`, [code3])).error ?? ''))
+ok('removed person no longer sees the room', (await as('eve', `select * from public.rooms where id = $1`, [room3])).rows.length === 0)
+ok('nobody can read the removed list', !!(await as('host', `select * from public.room_bans`)).error)
+ok('host draws with 4 people', !(await as('host', `select public.draw_names($1)`, [room3])).error)
+await db.exec('reset role')
+const dc = async () => (await db.query(`select status, draw_count from public.rooms where id = $1`, [room3])).rows[0]
+ok('draw_count is 1 after first draw', (await dc()).draw_count === 1)
+const danPid = await pid('dan')
+ok('host removes after draw → names redrawn', (await as('host', `select public.remove_participant($1) as r`, [danPid])).rows?.[0]?.r === 'redrawn')
+await db.exec('reset role')
+const a3 = (await db.query(`select giver_id, recipient_id from public.assignments where room_id = $1`, [room3])).rows
+ok('redraw: 3 matches, all distinct, nobody has themselves', a3.length === 3 && new Set(a3.map((r) => r.recipient_id)).size === 3 && a3.every((r) => r.giver_id !== r.recipient_id))
+ok('redraw: nobody still has the removed person', a3.every((r) => r.recipient_id !== danPid && r.giver_id !== danPid))
+ok('draw_count is 2 after the redraw', (await dc()).draw_count === 2 && (await dc()).status === 'drawn')
+ok('each remaining person sees exactly one new match', (await Promise.all(['host', 'bob', 'cat'].map((u) => as(u, `select * from public.assignments where room_id = $1`, [room3])))).every((r) => r.rows.length === 1))
+ok('person removed after the draw cannot rejoin', /removed you/.test((await as('dan', `select public.join_room($1, 'Dan', '')`, [code3])).error ?? ''))
+ok('removing down to 2 people reopens the room', (await as('host', `select public.remove_participant($1) as r`, [await pid('bob')])).rows?.[0]?.r === 'reopened')
+await db.exec('reset role')
+ok('reopened room has no matches and is open', (await dc()).status === 'open' && (await db.query(`select count(*)::int as n from public.assignments where room_id = $1`, [room3])).rows[0].n === 0)
+ok('host still cannot be removed', /host can.t be removed/.test((await as('host', `select public.remove_participant(public.my_participant_id($1))`, [room3])).error ?? ''))
+ok('member limit: host cannot set it below the current count', /more people than that/.test((await as('host', `select public.update_room($1, 'Removal test', '', current_date + 9, 20, 'GBP', 1)`, [room3])).error ?? ''))
 console.log(results.join('\n'))
 const failed = results.filter(r => r.startsWith('FAIL')).length
 console.log(`${results.length - failed}/${results.length} passed`)

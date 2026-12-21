@@ -61,6 +61,7 @@ since 21 Dec 2026; previously loaded from Google Fonts).
 | | `wishlist_items` / `wishlist_profiles` | title, link, note / interests, colours, notes | **Owner and their Santa only** |
 | | `messages` | body, anonymous, author_id (null if anonymous) | Room members |
 | | `message_authors` | who wrote an anonymous message | **Only the author** |
+| | `room_bans` | guest ID of someone the host removed, and when | **Nobody** via the API; only used to stop them rejoining that room |
 | Browser | `localStorage` | session token; last name and country | The user's own browser |
 
 Writes go through `SECURITY DEFINER` functions that check the caller (host-only actions, member-only
@@ -162,4 +163,5 @@ representative is needed. For EU users the same exemption applies.
 
 | Date | Change |
 |---|---|
+| 21 Dec 2026 | Hosts can remove people after the draw (names are redrawn automatically). Removed guests' IDs are kept in `room_bans` so they can't rejoin; deleted with the room. |
 | 21 Dec 2026 | First version. Added room deletion and automatic retention. Self-hosted fonts (removed Google Fonts transfer). Added CSP. Published Privacy Policy and Terms. |

@@ -100,6 +100,7 @@ async function fetchRoom(code) {
     hostId: room.host_participant_id,
     status: room.status,
     drawnAt: room.drawn_at,
+    drawCount: room.draw_count ?? 0,
     participants: people,
     messages: messages.reverse().map((m) => ({
       id: m.id,

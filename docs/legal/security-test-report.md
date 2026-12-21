@@ -14,6 +14,23 @@ How to run:
 
 ---
 
+## 21 December 2026: version 1.1 (removing people after the draw)
+
+Change: migration `20261221180000_remove_after_draw_and_bans.sql`. Hosts can remove people after the
+draw (names are redrawn automatically, or the draw is cancelled if fewer than 3 remain). Removed
+guests can't rejoin that room. Rooms count their draws so members are told when names were redrawn.
+
+| Suite | Result |
+|---|---|
+| Database rules | **61 / 61 passed** (17 new: removal before/after draw, redraw is a valid derangement without the removed person, reopening below 3 people, blocked rejoin, the removed list is unreadable, the host can't be removed, the size limit can't go below the current headcount) |
+| Live attack tests (production, after the migration) | **66 / 66 passed** (9 new, same areas) |
+| Browser test (preview mode) | Remove before draw; remove after draw (confirmation explains the redraw, notice shown, "Check your new match"); remove down to 2 people cancels the draw; the room size limit shows "Full · 3 / 3" with a "Change the size limit" link |
+
+New stored data: `room_bans` (room, removed guest's ID, time). It has no API access and is deleted with the room.
+The data protection file has been updated.
+
+---
+
 ## 21 December 2026: version 1.0 (pre-launch)
 
 Tester: the operator, with Claude Code (AI coding assistant). Target: Supabase project
