@@ -166,6 +166,8 @@ create policy "owner deletes items" on public.wishlist_items
   for delete to authenticated using (participant_id = public.my_participant_id(room_id));
 
 -- Belt and braces: only the operations the policies above allow.
+-- (Explicit grants, so this works even with "Grant API access to new tables automatically" turned off.)
+grant usage on schema public to anon, authenticated;
 revoke all on all tables in schema public from anon, authenticated;
 grant select on all tables in schema public to authenticated;
 grant insert, update on public.wishlist_profiles to authenticated;
