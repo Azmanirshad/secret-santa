@@ -45,6 +45,8 @@ payment data, dates of birth, photos, location beyond optional country, special 
 (Art. 9), criminal offence data (Art. 10). Users are told not to post these (Privacy Policy §2,
 Terms §5).
 
+**Visit counter:** `public.visit_counts` holds one number per day (times the site was opened). The browser calls `count_visit()` once per page load, sending no identifiers, and nothing is stored on the device, so PECR reg. 6 doesn't apply and no personal data is processed. Supabase's own request logs (activity 8) are unchanged.
+
 **Browser storage (PECR reg. 6):** Supabase session token, and the last-used name and country
 (`secretsanta-guest`) in `localStorage`. Both are strictly necessary for the service the user asked
 for, so no consent is needed. No cookies, no analytics, no third-party requests (fonts are self-hosted
@@ -163,5 +165,6 @@ representative is needed. For EU users the same exemption applies.
 
 | Date | Change |
 |---|---|
+| 21 Dec 2026 | Added an anonymous daily visit counter (one number per day, no identifiers). Privacy Policy §4 updated. |
 | 21 Dec 2026 | Hosts can remove people after the draw (names are redrawn automatically). Removed guests' IDs are kept in `room_bans` so they can't rejoin; deleted with the room. |
 | 21 Dec 2026 | First version. Added room deletion and automatic retention. Self-hosted fonts (removed Google Fonts transfer). Added CSP. Published Privacy Policy and Terms. |

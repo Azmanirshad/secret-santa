@@ -43,8 +43,9 @@ export default function Privacy() {
       </Section>
 
       <Section title="4. Cookies and browser storage">
-        <p>We don’t use cookies, analytics or tracking pixels. The app saves a few items in your browser’s local storage that it can’t work without: your guest sign-in token, and the name and country you last used so you don’t have to retype them. These are “strictly necessary”, so no consent banner is needed (UK PECR regulation 6). You can clear them at any time in your browser settings, but you may lose access to your rooms.</p>
+        <p>We don’t use cookies, analytics services or tracking pixels. The app saves a few items in your browser’s local storage that it can’t work without: your guest sign-in token, and the name and country you last used so you don’t have to retype them. These are “strictly necessary”, so no consent banner is needed (UK PECR regulation 6). You can clear them at any time in your browser settings, but you may lose access to your rooms.</p>
         <p>Fonts and all other files are served with the website itself, so no request goes to Google or any other third party when you visit.</p>
+        <p><strong>Visit counter:</strong> each time the website is opened, we add one to a single total for that day (for example, “21 December: 120 visits”). Nothing about you is recorded with it: no IP address, device, browser or page, and nothing is stored on your device. It only tells us how many times the site was opened.</p>
       </Section>
 
       <Section title="5. Who processes data for us">

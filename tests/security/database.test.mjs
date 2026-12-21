@@ -138,6 +138,15 @@ await db.exec('reset role')
 ok('reopened room has no matches and is open', (await dc()).status === 'open' && (await db.query(`select count(*)::int as n from public.assignments where room_id = $1`, [room3])).rows[0].n === 0)
 ok('host still cannot be removed', /host can.t be removed/.test((await as('host', `select public.remove_participant(public.my_participant_id($1))`, [room3])).error ?? ''))
 ok('member limit: host cannot set it below the current count', /more people than that/.test((await as('host', `select public.update_room($1, 'Removal test', '', current_date + 9, 20, 'GBP', 1)`, [room3])).error ?? ''))
+
+// ---- visit counter
+const anonCall = async (sql) => { await db.exec('set role anon'); try { await db.query(sql); return null } catch (e) { return e.message } finally { await db.exec('reset role') } }
+ok('visitors (no session) can count a visit', (await anonCall(`select public.count_visit()`)) === null)
+await as('bob', `select public.count_visit()`)
+await db.exec('reset role')
+ok('visit counter adds up per day', (await db.query(`select visits from public.visit_counts where day = (now() at time zone 'utc')::date`)).rows[0]?.visits === 2)
+ok('visitors cannot read the counter', !!(await anonCall(`select * from public.visit_counts`)))
+ok('guests cannot change the counter', !!(await as('bob', `update public.visit_counts set visits = 999999`)).error)
 console.log(results.join('\n'))
 const failed = results.filter(r => r.startsWith('FAIL')).length
 console.log(`${results.length - failed}/${results.length} passed`)
