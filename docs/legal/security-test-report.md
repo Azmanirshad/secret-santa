@@ -14,6 +14,19 @@ How to run:
 
 ---
 
+## 21 December 2026: version 1.2 (visit counter, stats page, return links)
+
+| Suite | Result |
+|---|---|
+| Database rules | **86 / 86 passed**. New: the visit counter can't be read or changed by visitors; the stats need the right key; room totals are counted; return links (only the owner can make one, the hash table is unreadable, a wrong link is refused, the place moves with its match and host powers, an old link stops working after a new one, a removed person's link stops working) |
+| Live attack tests (production) | **75 / 75 passed** (9 new for return links) |
+| Browser test (live site) | Guest makes a return link → a brand-new browser opens it and lands in the room as that guest ("Welcome back") → the old browser, once reloaded, is sent to the Join page. Stats page works with the private link; a wrong key shows nothing |
+
+New stored data: `visit_counts` (one number per day for visits and rooms created; not personal), `stats_access`
+(hash of the owner's stats key), `return_tokens` (hash of a participant's return link, deleted with them).
+
+---
+
 ## 21 December 2026: version 1.1 (removing people after the draw)
 
 Change: migration `20261221180000_remove_after_draw_and_bans.sql`. Hosts can remove people after the
