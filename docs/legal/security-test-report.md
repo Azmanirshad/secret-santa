@@ -86,6 +86,10 @@ recent guests.
 - [x] All test data deleted from production on 21 Dec 2026: 4 test rooms and 16 test guest
       sign-ins. Afterwards the database held 0 rooms, 0 participants, 0 messages, 0 wishlist
       items and 0 users.
+- [x] Switched the website to the new publishable key (`sb_publishable_…`) and **disabled the
+      legacy JWT keys** (old `anon` and `service_role`). Checked afterwards: the old anon key is
+      refused (HTTP 401), the new key works, `npm run test:live` 57 / 57 passed, and a live browser
+      test (create room → second guest joins → host deletes room → "Room not found") succeeded.
 
 ### Known limitations (accepted)
 
