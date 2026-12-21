@@ -12,6 +12,8 @@ export default function SiteFooter() {
       <nav aria-label="Footer">
         <Link to="/features">Features</Link>
         <Link to="/faq">FAQ</Link>
+        <Link to="/privacy">Privacy</Link>
+        <Link to="/terms">Terms</Link>
       </nav>
     </footer>
   )

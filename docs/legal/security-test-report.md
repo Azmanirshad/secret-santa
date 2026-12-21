@@ -1,0 +1,98 @@
+# Security test report
+
+Re-run these tests before every release and whenever the database or the app changes how it uses
+data. Add a new dated section at the top each time and keep the old ones.
+
+How to run:
+
+| Suite | Command | What it does |
+|---|---|---|
+| Database rules | `npm run test:db` | Loads every migration in `supabase/migrations/` into an in-memory Postgres and tests each access rule as different users |
+| Live attack tests | `npm run test:live` | Uses only the public website key against the real Supabase project, like an attacker would. Creates one test room and deletes it afterwards |
+| Supabase advisors | `npx supabase@latest db advisors --remote --level info` | Supabase's own security and performance linter |
+| Dependencies | `npm audit` | Known vulnerabilities in npm packages |
+
+---
+
+## 21 December 2026: version 1.0 (pre-launch)
+
+Tester: the operator, with Claude Code (AI coding assistant). Target: Supabase project
+`rplzdbdmvjvlhnssqypd` (eu-west-1) and https://azmanirshad.github.io/secret-santa/.
+
+### Summary
+
+| Suite | Result |
+|---|---|
+| Database rules (both migrations) | **44 / 44 passed** |
+| Live attack tests (production, before migration 2 was applied) | **54 / 55 passed.** The one failure: `delete_room` was not yet deployed |
+| Supabase security advisors | No errors. Warnings reviewed below: all intended, or fixed in migration 2 |
+| `npm audit` (all and production-only) | **0 vulnerabilities** |
+| Secrets scan of the live website bundle and the Git history | **No secret keys** found. Only the public anon key; commits use the GitHub no-reply email |
+| Content-Security-Policy check in Chrome | Fonts and Supabase load; requests to any other site are **blocked** |
+
+### What was tested
+
+**Visitors with no session (public key only)**: cannot read any table (rooms, participants,
+matches, messages, anonymous-author records, wishlists, profiles); cannot create or preview rooms;
+cannot insert rows; cannot run retention. GraphQL is disabled. The Auth admin API refuses the public
+key (HTTP 403). The website key decodes to role `anon`, never `service_role`.
+
+**Signed-in outsiders who know a room's internal ID**: cannot read its rooms, participants, messages,
+wishlists or profiles; cannot send messages, change settings, remove people, close, delete, or draw;
+cannot insert themselves directly; cannot join after the draw.
+
+**Room members trying to exceed their rights**: cannot draw, change settings, remove others,
+delete the room, update the rooms table directly, rename or delete other participants, forge
+messages as someone else, write to another person's wishlist, store `javascript:` links, send
+over-long messages, run retention, or write match rows.
+
+**Secrecy of the draw**: each person (host included) sees exactly one match: their own. Outsiders
+see none. Nobody can change or delete matches. The derangement holds over 200 redraws with no one
+ever drawing themselves (database suite).
+
+**Anonymous chat**: anonymous messages are stored without an author. Neither the host nor other
+guests can find out who wrote them; only the author can.
+
+**Wishlists**: only the owner and the person who drew them can see them.
+
+**Deletion and retention (database suite)**: only the host can delete a room; deletion cascades to
+participants, matches, messages and wishlists. Guests can't run retention. Retention deletes rooms
+60 days after the exchange and guest sign-ins older than 7 days that are in no room, and keeps
+recent guests.
+
+### Supabase advisor findings and decisions
+
+| Finding | Decision |
+|---|---|
+| Signed-in users can execute SECURITY DEFINER functions (`create_room`, `join_room`, `draw_names`, …) | **Intended.** These are the app's API. Each one checks `auth.uid()` and the caller's role in the room. EXECUTE is revoked from `anon`. |
+| `public.rls_auto_enable()` executable by signed-in users | Supabase's event-trigger helper (it can't be called directly anyway). **Fixed:** EXECUTE revoked in migration 2. |
+| "Anonymous access policies" on all tables | **Intended.** The app uses Supabase anonymous sign-in instead of accounts. Every policy is scoped to room membership, as tested above. |
+| `realtime.messages` anonymous policy | False positive: the advisor matched the policy name on `public.messages`. There are no policies on `realtime.messages`. |
+| Leaked password protection disabled | Not applicable: no passwords are used. |
+| Unindexed foreign keys; per-row `auth.uid()` in one policy | Performance only. **Fixed** in migration 2 (indexes added; policy uses `(select auth.uid())`). |
+
+### Changes made as a result of this review
+
+- New migration `20261221120000_retention_and_deletion.sql`: host delete, daily retention job,
+  advisor fixes.
+- Fonts self-hosted (removes the visitor IP transfer to Google).
+- Content-Security-Policy and referrer policy added to the production build.
+- "Delete room permanently" added to Room settings.
+
+### Outstanding
+
+- [ ] Apply migration 2 to production, then re-run `npm run test:live` and `db advisors` and
+      record the results here.
+- [ ] Confirm the `secretsanta-retention` job appears in `cron.job` on Supabase.
+- [ ] Delete the earlier setup test rooms and their guest sign-ins from production.
+
+### Known limitations (accepted)
+
+- **Lost browser = lost access.** There are no accounts, so access can't be recovered. This is a
+  deliberate privacy trade-off, and users are told about it in the FAQ and Terms.
+- **Room codes are 6 characters.** Guessing one only lets someone see the room's name and
+  headcount, and join before the draw (which the host can see and undo). It doesn't reveal any
+  data. Supabase limits how many guest sign-ins each IP address can create per hour, which slows down guessing.
+- **GitHub Pages can't send HTTP security headers.** The CSP is delivered as a `<meta>` tag
+  instead. Clickjacking protection (`frame-ancestors`) isn't possible this way. That risk is low,
+  because the app has no one-click destructive actions: deleting a room needs the code typed in.

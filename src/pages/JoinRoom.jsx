@@ -1,6 +1,7 @@
 import { Sparkles, Users } from 'lucide-react'
 import { useEffect, useState } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams } from 'react-router-dom'
+import { LEGAL } from '../lib/legal'
 import Field, { CountryList, describedBy } from '../components/Field'
 import { FadeUp } from '../components/Motion'
 import { PageShell, useAction } from '../components/RoomShell'
@@ -103,6 +104,7 @@ export default function JoinRoom() {
           </Field>
         </div>
         <CountryList />
+        <p className="legal-agree small muted">By continuing you agree to the <Link to="/terms">Terms</Link> and confirm you’re {LEGAL.minimumAge} or older. See how we use your data in our <Link to="/privacy">Privacy Policy</Link>.</p>
         <button type="submit" className="btn btn-red btn-lg btn-block" disabled={busy}>
           {busy ? <span className="spinner small" aria-hidden="true" /> : <Users size={18} />} {busy ? 'Joining…' : 'Join Room'}
         </button>

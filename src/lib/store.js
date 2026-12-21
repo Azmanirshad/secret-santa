@@ -192,6 +192,15 @@ export function closeRoom(code) {
   })
 }
 
+// Permanently removes the room and everything in it from this browser.
+export function deleteRoom(code) {
+  update((s) => {
+    const room = requireRoom(s, code)
+    requireHost(s, room)
+    delete s.rooms[code]
+  })
+}
+
 // ---------- draw ----------
 
 // Uniformly random derangement: shuffle until nobody has themselves.

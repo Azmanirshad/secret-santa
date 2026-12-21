@@ -53,6 +53,22 @@ If you choose a different repository name, update the `base` value in `vite.conf
 - Guest access uses Supabase anonymous sign-in. A guest's browser storage is their session; clearing browser data or switching devices can lose access unless a recovery flow is added.
 - GitHub Pages is static hosting. Supabase provides the database and backend capabilities.
 
+## Security tests
+
+```bash
+npm run test:db     # every access rule, against the real migrations, in an in-memory Postgres
+npm run test:live   # attack tests against the Supabase project in .env (public key only)
+npm audit
+```
+
+Results are recorded in [docs/legal/security-test-report.md](docs/legal/security-test-report.md).
+
+## Privacy and legal
+
+The Privacy Policy (`/#/privacy`) and Terms (`/#/terms`) read the operator's name, contact email
+and retention periods from [src/lib/legal.js](src/lib/legal.js). The data protection file, breach plan and
+request procedures are in [docs/legal/](docs/legal/README.md).
+
 ## Planned features
 
 - Rooms, invite codes and guest participants

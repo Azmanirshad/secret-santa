@@ -14,6 +14,7 @@ const questions = [
   ['Will I get reminder emails?', 'No. We don’t collect email addresses. The countdown and notices on your room dashboard keep everyone on track.'],
   ['Should I share my home address?', 'Only share it directly with people you trust. SecretSanta doesn’t ask for addresses. Digital gifts are a great option for friends far away.'],
   ['Does it cost anything?', 'No. SecretSanta is free to use.'],
+  ['How long is my data kept, and can I delete it?', 'Rooms are deleted automatically 60 days after the exchange date. The host can delete a room permanently at any time in Room settings. See the Privacy Policy for details.'],
 ]
 
 export default function Faq() {

@@ -213,6 +213,11 @@ export const updateRoom = (room, v) => rpc('update_room', {
 export const leaveRoom = (room) => rpc('leave_room', { p_room: room.id })
 export const removeParticipant = (room, participantId) => rpc('remove_participant', { p_participant: participantId })
 export const closeRoom = (room) => rpc('close_room', { p_room: room.id })
+// Permanent: the database removes the room and everything in it.
+export async function deleteRoom(room) {
+  await rpc('delete_room', { p_room: room.id })
+  roomCache.delete(room.code)
+}
 export const drawNames = (room) => rpc('draw_names', { p_room: room.id })
 export const sendMessage = (room, text, anonymous) => rpc('send_message', { p_room: room.id, p_body: text, p_anonymous: anonymous })
 export const addSampleFriends = (room) => rpc('add_sample_friends', { p_room: room.id })

@@ -12,6 +12,8 @@ import Chat from './pages/Chat'
 import Wishlist from './pages/Wishlist'
 import RoomSettings from './pages/RoomSettings'
 import NotFound from './pages/NotFound'
+import Privacy from './pages/Privacy'
+import Terms from './pages/Terms'
 import WinterBackground from './components/WinterBackground'
 import { isSupabaseConfigured } from './lib/supabase'
 
@@ -39,6 +41,8 @@ export default function App() {
           <Route path="/" element={<Home />} />
           <Route path="/features" element={<Features />} />
           <Route path="/faq" element={<Faq />} />
+          <Route path="/privacy" element={<Privacy />} />
+          <Route path="/terms" element={<Terms />} />
           <Route path="/create" element={<CreateRoom />} />
           <Route path="/join" element={<JoinRoom />} />
           <Route path="/join/:code" element={<JoinRoom />} />

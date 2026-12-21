@@ -1,6 +1,7 @@
 import { Gift } from 'lucide-react'
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
+import { LEGAL } from '../lib/legal'
 import Field, { CountryList, describedBy } from '../components/Field'
 import RoomFields, { validateRoom } from '../components/RoomFields'
 import { FadeUp } from '../components/Motion'
@@ -91,6 +92,7 @@ export default function CreateRoom() {
         </fieldset>
 
         {error && <p className="form-error" role="alert">{error}</p>}
+        <p className="legal-agree small muted">By continuing you agree to the <Link to="/terms">Terms</Link> and confirm you’re {LEGAL.minimumAge} or older. See how we use your data in our <Link to="/privacy">Privacy Policy</Link>.</p>
         <button type="submit" className="btn btn-red btn-lg btn-block" disabled={busy}>
           {busy ? <span className="spinner small" aria-hidden="true" /> : <Gift size={18} />} {busy ? 'Creating…' : 'Create Room'}
         </button>

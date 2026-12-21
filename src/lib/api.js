@@ -8,7 +8,7 @@ const backend = isSupabaseConfigured ? remote : local
 
 export const {
   useRoomData, useMyRooms, lookupRoom,
-  createRoom, joinRoom, updateRoom, leaveRoom, removeParticipant, closeRoom, drawNames,
+  createRoom, joinRoom, updateRoom, leaveRoom, removeParticipant, closeRoom, deleteRoom, drawNames,
   sendMessage, addSampleFriends, saveProfile, addWish, removeWish, startDemo,
 } = backend
 

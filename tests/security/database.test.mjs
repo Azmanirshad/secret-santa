@@ -1,0 +1,112 @@
+// Database security tests: runs the real migrations in an in-memory Postgres (PGlite) with
+// stand-ins for Supabase's auth schema and roles, then checks every access rule.
+// Run: npm run test:db
+import { PGlite } from '@electric-sql/pglite'
+import { readdirSync, readFileSync } from 'node:fs'
+const db = new PGlite()
+const results = []
+const ok = (name, cond, extra = '') => { results.push(`${cond ? 'PASS' : 'FAIL'}  ${name} ${extra}`) }
+await db.exec(`
+  create role anon nologin; create role authenticated nologin;
+  create schema auth; create table auth.users (id uuid primary key, is_anonymous boolean not null default true, created_at timestamptz not null default now());
+  create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
+  grant usage on schema public, auth to anon, authenticated;
+  grant execute on function auth.uid() to anon, authenticated;
+`)
+// Load every migration in order (or the files given on the command line).
+const dir = new URL('../../supabase/migrations/', import.meta.url)
+const files = process.argv.length > 2 ? process.argv.slice(2) : readdirSync(dir).filter((f) => f.endsWith('.sql')).sort().map((f) => new URL(f, dir))
+for (const f of files) await db.exec(readFileSync(f, 'utf8'))
+const users = { host: '11111111-1111-1111-1111-111111111111', bob: '22222222-2222-2222-2222-222222222222', cat: '33333333-3333-3333-3333-333333333333', eve: '44444444-4444-4444-4444-444444444444' }
+for (const id of Object.values(users)) await db.query('insert into auth.users (id) values ($1)', [id])
+// run a query as a given guest, with RLS applied
+async function as(user, sql, params = []) {
+  await db.exec('reset role')
+  await db.query(`select set_config('request.jwt.claim.sub', $1, false)`, [users[user]])
+  await db.exec('set role authenticated')
+  try { return { rows: (await db.query(sql, params)).rows } } catch (e) { return { error: e.message } } finally { await db.exec('reset role') }
+}
+const code = (await as('host', `select public.create_room('Test room','', current_date + 4, 25, 'gbp', 20, 'Host', 'UK') as c`)).rows[0].c
+ok('create_room returns a 6-char code', /^[A-Z2-9]{6}$/.test(code), code)
+ok('room_preview works before joining', (await as('bob', `select * from public.room_preview($1)`, [code.toLowerCase()])).rows[0]?.participant_count === 1)
+ok('non-member cannot read the room', (await as('bob', `select * from public.rooms`)).rows.length === 0)
+const draw2 = await as('host', `select public.draw_names(id) from public.rooms`)
+ok('draw needs 3 people', /at least 3/.test(draw2.error ?? ''), draw2.error)
+await as('bob', `select public.join_room($1, 'Bob', 'US')`, [code])
+await as('cat', `select public.join_room($1, 'Cat', 'IN')`, [code])
+ok('member reads participants', (await as('bob', `select * from public.participants`)).rows.length === 3)
+ok('non-member still sees nothing', (await as('eve', `select * from public.participants`)).rows.length === 0)
+const room = (await as('host', `select id from public.rooms`)).rows[0].id
+ok('guest cannot draw', /Only the host/.test((await as('bob', `select public.draw_names($1)`, [room])).error ?? ''))
+ok('guest cannot insert assignments directly', !!(await as('bob', `insert into public.assignments select $1, id, id from public.participants limit 1`, [room])).error)
+ok('guest cannot update rooms directly', !!(await as('bob', `update public.rooms set status = 'closed'`)).error)
+const d = await as('host', `select public.draw_names($1)`, [room])
+ok('host draws', !d.error, d.error ?? '')
+for (const u of ['host', 'bob', 'cat']) {
+  const r = await as(u, `select * from public.assignments`)
+  ok(`${u} sees exactly one assignment (their own)`, r.rows.length === 1)
+}
+await db.exec('reset role')
+const all = (await db.query(`select a.giver_id, a.recipient_id from public.assignments a`)).rows
+ok('derangement: 3 givers, 3 distinct recipients, no self', all.length === 3 && new Set(all.map(r => r.recipient_id)).size === 3 && all.every(r => r.giver_id !== r.recipient_id))
+// many draws: never a self-match
+let selfMatches = 0
+for (let i = 0; i < 200; i++) { await as('host', `select public.draw_names($1)`, [room]); const rows = (await db.query(`select * from public.assignments where giver_id = recipient_id`)).rows; selfMatches += rows.length }
+ok('200 redraws: no self-matches', selfMatches === 0)
+ok('join after draw is refused', /already been drawn/.test((await as('eve', `select public.join_room($1, 'Eve', '')`, [code])).error ?? ''))
+// wishlists
+await as('bob', `insert into public.wishlist_items (participant_id, room_id, title) values (public.my_participant_id($1), $1, 'Socks')`, [room])
+await as('cat', `insert into public.wishlist_items (participant_id, room_id, title) values (public.my_participant_id($1), $1, 'Tea')`, [room])
+await as('host', `insert into public.wishlist_items (participant_id, room_id, title) values (public.my_participant_id($1), $1, 'Book')`, [room])
+const fake = await as('bob', `insert into public.wishlist_items (participant_id, room_id, title) select id, room_id, 'Hack' from public.participants where name = 'Cat'`)
+ok('cannot add items to someone else\'s wishlist', !!fake.error)
+const badLink = await as('bob', `insert into public.wishlist_items (participant_id, room_id, title, link) values (public.my_participant_id($1), $1, 'x', 'javascript:alert(1)')`, [room])
+ok('javascript: links rejected', !!badLink.error)
+for (const u of ['host', 'bob', 'cat']) {
+  const mine = (await as(u, `select public.my_participant_id($1) as me, public.my_recipient_id($1) as rec`, [room])).rows[0]
+  const items = (await as(u, `select participant_id from public.wishlist_items`)).rows.map(r => r.participant_id)
+  ok(`${u} sees only own + recipient wishlist`, items.length === 2 && items.includes(mine.me) && items.includes(mine.rec))
+}
+// chat anonymity
+await as('bob', `select public.send_message($1, 'hello all', false)`, [room])
+await as('cat', `select public.send_message($1, 'secret question', true)`, [room])
+const msgs = (await as('host', `select author_id, anonymous, body from public.messages order by created_at`)).rows
+ok('host sees both messages', msgs.length === 2)
+ok('anonymous message has no author', msgs.find(m => m.anonymous)?.author_id === null)
+ok('host cannot see who wrote it', (await as('host', `select * from public.message_authors`)).rows.length === 0)
+ok('author can see they wrote it', (await as('cat', `select * from public.message_authors`)).rows.length === 1)
+ok('non-member cannot send', !!(await as('eve', `select public.send_message($1, 'hi', false)`, [room])).error)
+// host controls
+ok('guest cannot close room', /Only the host/.test((await as('bob', `select public.close_room($1)`, [room])).error ?? ''))
+ok('my_rooms lists rooms', (await as('cat', `select * from public.my_rooms()`)).rows.length === 1)
+// samples
+const code2 = (await as('eve', `select public.create_room('Solo','', current_date + 4, 10, 'USD', 20, 'Eve', '') as c`)).rows[0].c
+const room2 = (await as('eve', `select id from public.rooms`)).rows[0].id
+const n = (await as('eve', `select public.add_sample_friends($1) as n`, [room2])).rows[0]?.n
+ok('add_sample_friends adds 5', n === 5, String(n))
+ok('sample messages seeded', (await as('eve', `select * from public.messages`)).rows.length === 3)
+ok('solo draw with samples works', !(await as('eve', `select public.draw_names($1)`, [room2])).error)
+const rec = (await as('eve', `select public.my_recipient_id($1) as r`, [room2])).rows[0].r
+ok('eve can read her sample recipient wishlist', (await as('eve', `select * from public.wishlist_items where participant_id = $1`, [rec])).rows.length === 2)
+ok('rooms isolated between hosts', (await as('host', `select * from public.rooms`)).rows.length === 1)
+ok('anon role cannot call functions', !!(await (async () => { await db.exec(`set role anon`); try { await db.query(`select * from public.room_preview('X')`); return null } catch (e) { return e.message } finally { await db.exec('reset role') } })()))
+ok('host closes', !(await as('host', `select public.close_room($1)`, [room])).error)
+ok('no messages in closed room', /closed/.test((await as('bob', `select public.send_message($1, 'late', false)`, [room])).error ?? ''))
+// ---- deletion & retention
+ok('guest cannot delete room', /Only the host/.test((await as('bob', `select public.delete_room($1)`, [room])).error ?? ''))
+ok('guests cannot run retention', !!(await as('bob', `select public.run_retention()`)).error)
+ok('outsider cannot delete room', !!(await as('eve', `select public.delete_room($1)`, [room])).error)
+ok('host can delete room', !(await as('host', `select public.delete_room($1)`, [room])).error)
+await db.exec('reset role')
+ok('room deletion cascades everywhere', Number((await db.query(`select (select count(*) from public.participants where room_id = $1) + (select count(*) from public.assignments where room_id = $1) + (select count(*) from public.messages where room_id = $1) + (select count(*) from public.wishlist_items where room_id = $1) as n`, [room])).rows[0].n) === 0)
+await db.query(`update public.rooms set event_date = current_date - 61 where id = $1`, [room2])
+await db.query(`insert into auth.users (id, created_at) values ('55555555-5555-5555-5555-555555555555', now() - interval '8 days')`)
+const ret = (await db.query(`select public.run_retention() as r`)).rows[0].r
+ok('retention deletes rooms 60 days after the exchange', ret.rooms_deleted === 1, JSON.stringify(ret))
+ok('retention deletes old guest sign-ins that are in no room', ret.guests_deleted === 1)
+ok('retention keeps recent guest sign-ins', Number((await db.query(`select count(*) as n from auth.users where id = $1`, [users.bob])).rows[0].n) === 1)
+
+console.log(results.join('\n'))
+const failed = results.filter(r => r.startsWith('FAIL')).length
+console.log(`${results.length - failed}/${results.length} passed`)
+process.exit(failed ? 1 : 0)

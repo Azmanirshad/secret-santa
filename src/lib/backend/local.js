@@ -62,6 +62,7 @@ export const updateRoom = async (room, values) => store.updateRoom(room.code, va
 export const leaveRoom = async (room) => store.leaveRoom(room.code)
 export const removeParticipant = async (room, participantId) => store.removeParticipant(room.code, participantId)
 export const closeRoom = async (room) => store.closeRoom(room.code)
+export const deleteRoom = async (room) => store.deleteRoom(room.code)
 export const drawNames = async (room) => store.drawNames(room.code)
 export const sendMessage = async (room, text, anonymous) => store.sendMessage(room.code, text, anonymous)
 export const addSampleFriends = async (room) => store.addSampleFriends(room.code)

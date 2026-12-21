@@ -1,10 +1,10 @@
-import { Lock } from 'lucide-react'
+import { Lock, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
 import RoomFields, { validateRoom } from '../components/RoomFields'
 import { FadeUp } from '../components/Motion'
 import { BackBar, PageShell, RoomGate, useAction, useRoom } from '../components/RoomShell'
-import { closeRoom, updateRoom } from '../lib/api'
+import { closeRoom, deleteRoom, updateRoom } from '../lib/api'
 
 function SettingsForm() {
   const { code, room, isHost } = useRoom()
@@ -47,6 +47,14 @@ function SettingsForm() {
     if (ok) navigate(`/room/${code}`)
   }
 
+  const remove = async () => {
+    const typed = window.prompt(`This permanently deletes the room, everyone's names, the draw, wishlists and chat. It can't be undone.\n\nType the room code (${code}) to confirm.`)
+    if (typed === null) return
+    if (typed.trim().toUpperCase() !== code.toUpperCase()) return window.alert('The code didn’t match, so nothing was deleted.')
+    const ok = await run(async () => { await deleteRoom(room); return true })
+    if (ok) navigate('/', { replace: true })
+  }
+
   return (
     <PageShell narrow>
       <FadeUp as="form" className="card form-card" onSubmit={submit} noValidate>
@@ -68,6 +76,12 @@ function SettingsForm() {
           <button type="button" className="btn btn-danger" onClick={close} disabled={busy}>Close room</button>
         </FadeUp>
       )}
+
+      <FadeUp as="section" delay={0.15} className="card danger-zone">
+        <h2 className="card-subtitle"><Trash2 size={18} /> Delete the room</h2>
+        <p className="muted small">Permanently erases the room and everything in it: names, countries, the draw, wishlists and chat. Use this when the exchange is over or if anyone asks for their data to be removed. Rooms are also deleted automatically 60 days after the exchange date.</p>
+        <button type="button" className="btn btn-danger" onClick={remove} disabled={busy}>Delete room permanently</button>
+      </FadeUp>
     </PageShell>
   )
 }
