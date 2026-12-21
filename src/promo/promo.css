@@ -1,0 +1,22 @@
+/* Marketing compositions (development only). Fixed pixel sizes so screenshots are exact. */
+.promo-frame { position: relative; overflow: hidden; color: #fff; }
+.promo-brand { display: inline-flex; align-items: center; gap: 14px; font-weight: 800; letter-spacing: -0.02em; }
+.promo-brand .brand-mark svg { width: 60%; height: 60%; }
+.promo-brand-md { font-size: 34px; }
+.promo-brand-md .brand-mark { width: 56px; height: 56px; border-radius: 16px; }
+
+.promo-og { width: 1200px; height: 630px; display: grid; grid-template-columns: 640px 1fr; padding: 0 0 0 72px;
+  background: radial-gradient(ellipse at 75% 40%, rgb(242 201 76 / .10), transparent 55%), radial-gradient(ellipse at 10% 100%, rgb(193 18 31 / .25), transparent 55%); }
+.promo-og-copy { display: flex; flex-direction: column; justify-content: center; gap: 26px; z-index: 1; }
+.promo-og h1 { font-size: 66px; font-weight: 800; line-height: 1.04; letter-spacing: -0.03em; margin: 0; }
+.promo-points { display: flex; flex-direction: column; gap: 12px; margin: 0; padding: 0; list-style: none; font-size: 24px; font-weight: 500; color: #dfe3ec; }
+.promo-points li { display: flex; align-items: center; gap: 12px; }
+.promo-points svg { width: 26px; height: 26px; color: var(--gold); flex: none; }
+.promo-url { margin: 6px 0 0; font-size: 20px; font-weight: 600; color: var(--gold); letter-spacing: .01em; }
+.promo-og-art { position: relative; }
+.promo-og-art .hero-art { position: absolute; inset: 40px 24px 0 -10px; min-height: 0; }
+.promo-og-art .santa-wrap { width: 420px; }
+.promo-og-art .reveal-badge { top: 9%; right: 4%; }
+
+/* Hide app chrome on promo routes. */
+body:has(.promo-frame) .setup-banner { display: none; }

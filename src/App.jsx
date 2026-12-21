@@ -1,5 +1,5 @@
 import { MotionConfig, motion } from 'motion/react'
-import { useEffect } from 'react'
+import { Suspense, lazy, useEffect } from 'react'
 import { Route, Routes, useLocation } from 'react-router-dom'
 import Home from './pages/Home'
 import Features from './pages/Features'
@@ -16,6 +16,9 @@ import Privacy from './pages/Privacy'
 import Terms from './pages/Terms'
 import WinterBackground from './components/WinterBackground'
 import { isSupabaseConfigured } from './lib/supabase'
+
+// Marketing image/video compositions: development only, left out of the production build.
+const Promo = import.meta.env.DEV ? lazy(() => import('./promo/Promo')) : null
 
 // Start each new page at the top (unless a link asked to scroll somewhere).
 function ScrollToTop() {
@@ -43,6 +46,7 @@ export default function App() {
           <Route path="/faq" element={<Faq />} />
           <Route path="/privacy" element={<Privacy />} />
           <Route path="/terms" element={<Terms />} />
+          {Promo && <Route path="/promo/:kind" element={<Suspense fallback={null}><Promo /></Suspense>} />}
           <Route path="/create" element={<CreateRoom />} />
           <Route path="/join" element={<JoinRoom />} />
           <Route path="/join/:code" element={<JoinRoom />} />
