@@ -3,9 +3,9 @@ import { BarChart3, Eye, Gift, RefreshCw } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { PageShell } from '../components/RoomShell'
-import { isSupabaseConfigured, supabase } from '../lib/supabase'
+import { STATS_KEY_STORE, isSupabaseConfigured, supabase } from '../lib/supabase'
 
-const KEY_STORE = 'secretsanta-stats-key'
+const KEY_STORE = STATS_KEY_STORE
 const DAY = 86400000
 const utcDay = (d) => d.toISOString().slice(0, 10)
 const label = (iso, opts = { day: 'numeric', month: 'short' }) => new Date(`${iso}T00:00:00Z`).toLocaleDateString(undefined, { ...opts, timeZone: 'UTC' })

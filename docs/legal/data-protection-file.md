@@ -167,6 +167,7 @@ representative is needed. For EU users the same exemption applies.
 
 | Date | Change |
 |---|---|
+| 21 Dec 2026 | The visit and room totals skip the owner's devices and test runs (a browser flag plus an `x-secretsanta-no-count` request header). No new data is collected. Today's totals were corrected to remove test traffic. |
 | 21 Dec 2026 | Return codes: the return link is now the room code plus an 8-character personal code (40 random bits) that can be typed on the "Get back in" page. Wrong codes are counted per guest session in `return_attempts` (deleted after 1 hour) and limited to 10 per hour. Old links still work. Privacy Policy v1.3. |
 | 21 Dec 2026 | Return links: a participant can make a private link to get back in from another device. Only its SHA-256 is stored (`return_tokens`), deleted with the participant. Privacy Policy v1.2. |
 | 21 Dec 2026 | Daily total of rooms created added to `visit_counts` (one number per day, nothing copied from the room). Shown with visits on the owner's private stats page. |

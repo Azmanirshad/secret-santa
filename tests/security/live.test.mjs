@@ -6,7 +6,8 @@ import { createClient } from '@supabase/supabase-js'
 import { readFileSync } from 'node:fs'
 const env = Object.fromEntries(readFileSync(new URL('../../.env', import.meta.url), 'utf8').split('\n').filter((l) => l.includes('=') && !l.startsWith('#')).map((l) => l.split(/=(.*)/s).slice(0, 2)))
 const URL_ = env.VITE_SUPABASE_URL, KEY = env.VITE_SUPABASE_ANON_KEY
-const mk = () => createClient(URL_, KEY, { auth: { persistSession: false } })
+// Test rooms don't add to the site's daily room total.
+const mk = () => createClient(URL_, KEY, { auth: { persistSession: false }, global: { headers: { 'x-secretsanta-no-count': '1' } } })
 const out = []; const ok = (n, c, x = '') => out.push(`${c ? 'PASS' : 'FAIL'}  ${n}${x ? '  — ' + x : ''}`)
 const denied = (r) => !!r.error || (Array.isArray(r.data) && r.data.length === 0) || r.count === 0
 const deniedStrict = (r) => !!r.error
