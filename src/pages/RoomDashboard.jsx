@@ -7,7 +7,8 @@ import DrawOverlay from '../components/DrawOverlay'
 import { rise, stagger } from '../components/Motion'
 import { BackBar, PageShell, RoomGate, StatusPill, useAction, useRoom } from '../components/RoomShell'
 import { countdownLabel, daysUntil, longDate, money } from '../lib/format'
-import { addSampleFriends, canAddSamples, drawNames, leaveRoom, removeParticipant } from '../lib/api'
+import { addSampleFriends, canAddSamples, canUseReturnLinks, drawNames, leaveRoom, removeParticipant } from '../lib/api'
+import ReturnLinkCard from '../components/ReturnLinkCard'
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 
@@ -31,7 +32,10 @@ function Dashboard() {
   const navigate = useNavigate()
   const [copied, copy] = useCopy()
   const { run, busy, error } = useAction()
-  const [notice, setNotice] = useState(location.state?.created ? 'Your room is ready! Share the code with your friends.' : '')
+  const [notice, setNotice] = useState(
+    location.state?.created ? 'Your room is ready! Share the code with your friends.'
+      : location.state?.returned ? `Welcome back, ${me.name}! You’re in the room as yourself.` : '',
+  )
   const [drawing, setDrawing] = useState(null) // null | 'shuffling' | 'done'
 
   const inviteLink = `${window.location.origin}${window.location.pathname}#/join/${code}`
@@ -229,6 +233,10 @@ function Dashboard() {
               <ChevronRight size={20} />
             </Link>
           </motion.div>
+
+          {canUseReturnLinks && (
+            <motion.div variants={rise}><ReturnLinkCard room={room} me={me} /></motion.div>
+          )}
 
           {!isHost && room.status === 'open' && (
             <motion.button variants={rise} type="button" className="btn btn-ghost btn-block" disabled={busy}

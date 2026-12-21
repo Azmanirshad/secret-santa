@@ -239,3 +239,11 @@ export async function removeWish(room, me, wishId) {
 }
 
 export const startDemo = null // The demo room is preview-only.
+
+// Return links: a private link that puts this person back in the room from any device.
+export const createReturnLink = (room) => rpc('create_return_link', { p_room: room.id })
+export async function openReturnLink(token) {
+  const code = await rpc('use_return_link', { p_token: token })
+  roomCache.clear()
+  return code
+}

@@ -6,7 +6,7 @@ export const LEGAL = {
   // Where the operator lives decides the main law that applies (see docs/legal).
   operatorLocation: 'Sri Lanka',
   effectiveDate: '21 December 2026',
-  version: '1.1',
+  version: '1.2',
   // Where the database runs (Supabase project region).
   dataRegion: 'Ireland (European Union)',
   // How long data is kept. Keep these in step with

@@ -864,3 +864,13 @@ a.action-card:hover { background: var(--glass-bg), rgb(34 42 70 / 0.6); border-c
 .stat-switch { display: inline-flex; gap: 4px; padding: 4px; margin-bottom: 14px; border-radius: 12px; background: rgb(0 0 0 / .25); border: 1px solid rgb(255 255 255 / .12); }
 .stat-switch button { min-height: 36px; padding: 6px 16px; border: 0; border-radius: 9px; background: none; color: var(--muted); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
 .stat-switch button[aria-pressed="true"] { background: rgb(255 255 255 / .14); color: #fff; }
+
+/* return link */
+.return-card { display: flex; flex-direction: column; gap: 12px; }
+.return-head { display: flex; align-items: flex-start; gap: 14px; }
+.return-head > span:last-child { display: flex; flex-direction: column; gap: 2px; }
+.return-head small { color: var(--muted); font-size: 13px; line-height: 1.45; }
+.return-card .muted.small { margin: 0; }
+.return-input { width: 100%; padding: 11px 12px; border-radius: 12px; border: 1px solid rgb(255 255 255 / .18); background: var(--well, rgb(0 0 0 / .25)); color: #fff; font: inherit; font-size: 13px; }
+.return-page { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 36px 24px; }
+.return-page h1 { font-size: 26px; margin: 4px 0 0; }

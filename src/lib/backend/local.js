@@ -70,3 +70,7 @@ export const saveProfile = async (room, me, profile) => store.saveProfile(room.c
 export const addWish = async (room, me, wish) => store.addWish(room.code, wish)
 export const removeWish = async (room, me, wishId) => store.removeWish(room.code, wishId)
 export const startDemo = async (person) => store.startDemo(person)
+
+// Return links need the live database: preview rooms only exist in this browser anyway.
+export const createReturnLink = async () => { throw new Error('Return links work on the live site.') }
+export const openReturnLink = async () => { throw new Error('Return links work on the live site.') }

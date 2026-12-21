@@ -15,6 +15,7 @@ import NotFound from './pages/NotFound'
 import Privacy from './pages/Privacy'
 import Terms from './pages/Terms'
 import Stats from './pages/Stats'
+import Return from './pages/Return'
 import WinterBackground from './components/WinterBackground'
 import { isSupabaseConfigured } from './lib/supabase'
 
@@ -48,6 +49,7 @@ export default function App() {
           <Route path="/privacy" element={<Privacy />} />
           <Route path="/terms" element={<Terms />} />
           <Route path="/stats" element={<Stats />} />
+          <Route path="/return/:token" element={<Return />} />
           {Promo && <Route path="/promo/:kind" element={<Suspense fallback={null}><Promo /></Suspense>} />}
           <Route path="/create" element={<CreateRoom />} />
           <Route path="/join" element={<JoinRoom />} />

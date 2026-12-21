@@ -22,6 +22,7 @@ export default function Privacy() {
           <thead><tr><th>Data</th><th>Where it comes from</th><th>Who can see it</th></tr></thead>
           <tbody>
             <tr><td>A random guest ID and sign-in token</td><td>Created automatically when you first create or join a room. It isn’t linked to your name, email or phone.</td><td>Nobody. It stays in your browser and our database.</td></tr>
+            <tr><td>Your return link (only if you ask for one)</td><td>Made when you tap “Get my return link”. We keep only a scrambled fingerprint of it, never the link itself.</td><td>Nobody. Only you have the link.</td></tr>
             <tr><td>Your display name and (optionally) country</td><td>You, when you create or join a room</td><td>People in the same room</td></tr>
             <tr><td>Room details: name, description, exchange date, budget, currency, size limit</td><td>The host</td><td>People in the room</td></tr>
             <tr><td>Who you are buying for</td><td>The random draw</td><td>Only you. The host can’t see it.</td></tr>

@@ -63,6 +63,7 @@ since 21 Dec 2026; previously loaded from Google Fonts).
 | | `wishlist_items` / `wishlist_profiles` | title, link, note / interests, colours, notes | **Owner and their Santa only** |
 | | `messages` | body, anonymous, author_id (null if anonymous) | Room members |
 | | `message_authors` | who wrote an anonymous message | **Only the author** |
+| | `return_tokens` | SHA-256 of a participant's return link (only if they made one) | **Nobody** via the API; used only to move their place to another browser |
 | | `room_bans` | guest ID of someone the host removed, and when | **Nobody** via the API; only used to stop them rejoining that room |
 | Browser | `localStorage` | session token; last name and country | The user's own browser |
 
@@ -165,6 +166,7 @@ representative is needed. For EU users the same exemption applies.
 
 | Date | Change |
 |---|---|
+| 21 Dec 2026 | Return links: a participant can make a private link to get back in from another device. Only its SHA-256 is stored (`return_tokens`), deleted with the participant. Privacy Policy v1.2. |
 | 21 Dec 2026 | Daily total of rooms created added to `visit_counts` (one number per day, nothing copied from the room). Shown with visits on the owner's private stats page. |
 | 21 Dec 2026 | Added an anonymous daily visit counter (one number per day, no identifiers). Privacy Policy §4 updated. |
 | 21 Dec 2026 | Hosts can remove people after the draw (names are redrawn automatically). Removed guests' IDs are kept in `room_bans` so they can't rejoin; deleted with the room. |

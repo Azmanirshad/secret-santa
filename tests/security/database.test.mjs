@@ -167,6 +167,35 @@ ok('creating a room adds 1 to today\'s rooms', (await roomsToday()) === before +
 const st = (await anonStats('test-key-for-stats')).rows?.[0]
 ok('stats include rooms created', st && 'rooms' in st && st.rooms === before + 1)
 ok('guests cannot call the room counter directly', !!(await as('bob', `select public.count_room_created()`)).error)
+
+// ---- return links (get back in from another device)
+users.fay = '77777777-7777-7777-7777-777777777777'; users.gus = '88888888-8888-8888-8888-888888888888'; users.hal = '99999999-9999-9999-9999-999999999999'
+for (const u of ['fay', 'gus', 'hal']) await db.query('insert into auth.users (id) values ($1)', [users[u]])
+const code4 = (await as('host', `select public.create_room('Return test','', current_date + 9, 20, 'GBP', 10, 'Host', 'UK') as c`)).rows[0].c
+for (const [u, n] of [['bob', 'Bob'], ['cat', 'Cat'], ['eve', 'Eve']]) await as(u, `select public.join_room($1, $2, '')`, [code4, n])
+const room4 = (await as('host', `select id from public.rooms where code = $1`, [code4])).rows[0].id
+await as('host', `select public.draw_names($1)`, [room4])
+const bobMatch = (await as('bob', `select recipient_id from public.assignments where room_id = $1`, [room4])).rows[0].recipient_id
+const tok = (await as('bob', `select public.create_return_link($1) as t`, [room4])).rows[0]?.t
+ok('member gets a return link', typeof tok === 'string' && tok.length === 64)
+ok('outsider cannot make a return link', !!(await as('fay', `select public.create_return_link($1)`, [room4])).error)
+ok('nobody can read return links', !!(await as('bob', `select * from public.return_tokens`)).error)
+ok('visitors (no session) cannot use return links', !!(await (async () => { await db.exec('set role anon'); try { await db.query(`select public.use_return_link($1)`, [tok]) } catch (e) { return e.message } finally { await db.exec('reset role') } })()))
+ok('wrong return link refused', /doesn.t work/.test((await as('fay', `select public.use_return_link('nope')`)).error ?? ''))
+ok('opening the link on a new device returns the room', (await as('fay', `select public.use_return_link($1) as c`, [tok])).rows?.[0]?.c === code4)
+ok('new device is now Bob and sees Bob\'s match', (await as('fay', `select recipient_id from public.assignments where room_id = $1`, [room4])).rows?.[0]?.recipient_id === bobMatch)
+ok('old device no longer has the room', (await as('bob', `select * from public.rooms where id = $1`, [room4])).rows.length === 0)
+ok('same link moves Bob back to the first device', (await as('bob', `select public.use_return_link($1) as c`, [tok])).rows?.[0]?.c === code4 && (await as('bob', `select * from public.assignments where room_id = $1`, [room4])).rows.length === 1)
+ok('a browser already in the room as someone else is refused', /already in that room/.test((await as('cat', `select public.use_return_link($1)`, [tok])).error ?? ''))
+const tok2 = (await as('bob', `select public.create_return_link($1) as t`, [room4])).rows[0].t
+ok('making a new link disables the old one', /doesn.t work/.test((await as('gus', `select public.use_return_link($1)`, [tok])).error ?? '') && !!tok2)
+const hostTok = (await as('host', `select public.create_return_link($1) as t`, [room4])).rows[0].t
+await as('gus', `select public.use_return_link($1)`, [hostTok])
+ok('host link moves host powers to the new device', !(await as('gus', `select public.draw_names($1)`, [room4])).error)
+ok('old host device loses host powers', !!(await as('host', `select public.draw_names($1)`, [room4])).error)
+const eveTok = (await as('eve', `select public.create_return_link($1) as t`, [room4])).rows[0].t
+await as('gus', `select public.remove_participant(id) from public.participants where room_id = $1 and name = 'Eve'`, [room4])
+ok('removed person\'s return link stops working', /doesn.t work/.test((await as('hal', `select public.use_return_link($1)`, [eveTok])).error ?? ''))
 console.log(results.join('\n'))
 const failed = results.filter(r => r.startsWith('FAIL')).length
 console.log(`${results.length - failed}/${results.length} passed`)
