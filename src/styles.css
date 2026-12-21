@@ -877,7 +877,7 @@ a.action-card:hover { background: var(--glass-bg), rgb(34 42 70 / 0.6); border-c
 .return-codes { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .return-codes > div { display: flex; flex-direction: column; gap: 4px; padding: 12px; border-radius: 14px; background: var(--well, rgb(0 0 0 / .25)); border: 1px solid rgb(255 255 255 / .12); text-align: center; }
 .return-codes small { font-size: 12px; color: rgb(255 255 255 / .7); }
-.return-codes strong { font-size: 20px; letter-spacing: .12em; font-variant-numeric: tabular-nums; }
+.return-codes strong { font-size: clamp(16px, 4.6vw, 20px); letter-spacing: .08em; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .return-form { display: flex; flex-direction: column; gap: 14px; width: 100%; text-align: left; }
 .back-in-link { text-align: center; margin: 18px 0 0; }
 .return-codes.single { grid-template-columns: 1fr; }
