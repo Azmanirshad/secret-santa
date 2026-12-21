@@ -165,6 +165,7 @@ representative is needed. For EU users the same exemption applies.
 
 | Date | Change |
 |---|---|
+| 21 Dec 2026 | Daily total of rooms created added to `visit_counts` (one number per day, nothing copied from the room). Shown with visits on the owner's private stats page. |
 | 21 Dec 2026 | Added an anonymous daily visit counter (one number per day, no identifiers). Privacy Policy §4 updated. |
 | 21 Dec 2026 | Hosts can remove people after the draw (names are redrawn automatically). Removed guests' IDs are kept in `room_bans` so they can't rejoin; deleted with the room. |
 | 21 Dec 2026 | First version. Added room deletion and automatic retention. Self-hosted fonts (removed Google Fonts transfer). Added CSP. Published Privacy Policy and Terms. |

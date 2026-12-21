@@ -156,6 +156,17 @@ ok('stats: right key returns daily visits', (await anonStats('test-key-for-stats
 ok('stats: wrong key is refused', /isn.t valid/.test((await anonStats('wrong-key')).error ?? ''))
 ok('stats: empty key is refused', !!(await anonStats('')).error)
 ok('stats: nobody can read the key table', !!(await as('bob', `select * from public.stats_access`)).error)
+
+// ---- rooms created counter
+await db.exec('reset role')
+const roomsToday = async () => (await db.query(`select rooms from public.visit_counts where day = (now() at time zone 'utc')::date`)).rows[0]?.rooms ?? 0
+const before = await roomsToday()
+await as('cat', `select public.create_room('Counter test','', current_date + 3, 5, 'GBP', 5, 'Cat', '')`)
+await db.exec('reset role')
+ok('creating a room adds 1 to today\'s rooms', (await roomsToday()) === before + 1)
+const st = (await anonStats('test-key-for-stats')).rows?.[0]
+ok('stats include rooms created', st && 'rooms' in st && st.rooms === before + 1)
+ok('guests cannot call the room counter directly', !!(await as('bob', `select public.count_room_created()`)).error)
 console.log(results.join('\n'))
 const failed = results.filter(r => r.startsWith('FAIL')).length
 console.log(`${results.length - failed}/${results.length} passed`)

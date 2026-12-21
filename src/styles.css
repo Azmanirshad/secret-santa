@@ -849,8 +849,18 @@ a.action-card:hover { background: var(--glass-bg), rgb(34 42 70 / 0.6); border-c
 .stat-table table { width: 100%; margin-top: 12px; border-collapse: collapse; font-size: 15px; font-variant-numeric: tabular-nums; }
 .stat-table th, .stat-table td { text-align: left; padding: 8px 4px; border-bottom: 1px solid rgb(255 255 255 / .1); }
 .stat-table th { font-weight: 600; color: var(--muted); font-size: 13px; }
-.stat-table td:last-child, .stat-table th:last-child { text-align: right; }
+.stat-table td:not(:first-child), .stat-table th:not(:first-child) { text-align: right; }
 .stat-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 16px 0 6px; }
 .link-btn { background: none; border: 0; padding: 0; color: var(--gold); text-decoration: underline; cursor: pointer; font: inherit; }
 .link-btn.muted { color: var(--muted); }
 .spin { animation: spin 1s linear infinite; }
+
+.stat-group { margin-bottom: 6px; }
+.stat-group-title { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; font-size: 15px; font-weight: 600; color: var(--muted); }
+.stat-group.metric-visits .stat-group-title svg { color: #C08F1F; }
+.stat-group.metric-rooms .stat-group-title svg { color: #D9435A; }
+.stat-chart.metric-rooms .stat-bar { background: #D9435A; }
+.stat-chart.metric-rooms .stat-col.is-picked .stat-bar { background: #ec6476; }
+.stat-switch { display: inline-flex; gap: 4px; padding: 4px; margin-bottom: 14px; border-radius: 12px; background: rgb(0 0 0 / .25); border: 1px solid rgb(255 255 255 / .12); }
+.stat-switch button { min-height: 36px; padding: 6px 16px; border: 0; border-radius: 9px; background: none; color: var(--muted); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.stat-switch button[aria-pressed="true"] { background: rgb(255 255 255 / .14); color: #fff; }

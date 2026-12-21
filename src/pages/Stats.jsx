@@ -1,5 +1,5 @@
 // Private visit stats for the site owner: /#/stats?key=… (the key is remembered on that device).
-import { BarChart3, RefreshCw } from 'lucide-react'
+import { BarChart3, Eye, Gift, RefreshCw } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { PageShell } from '../components/RoomShell'
@@ -20,15 +20,28 @@ function Tile({ title, value }) {
   )
 }
 
+const METRICS = {
+  visits: { name: 'Visits', unit: ['visit', 'visits'] },
+  rooms: { name: 'Rooms', unit: ['room created', 'rooms created'] },
+}
+
 function DailyChart({ days }) {
   const [picked, setPicked] = useState(days.length - 1)
-  const max = Math.max(1, ...days.map((d) => d.visits))
+  const [metric, setMetric] = useState('visits')
+  const m = METRICS[metric]
+  const max = Math.max(1, ...days.map((d) => d[metric]))
   const sel = days[picked]
+  const unit = (n) => m.unit[n === 1 ? 0 : 1]
   return (
-    <figure className="stat-chart">
+    <figure className={`stat-chart metric-${metric}`}>
+      <div className="stat-switch" role="group" aria-label="Show on the chart">
+        {Object.entries(METRICS).map(([k, v]) => (
+          <button key={k} type="button" aria-pressed={metric === k} onClick={() => setMetric(k)}>{v.name}</button>
+        ))}
+      </div>
       <figcaption className="stat-chart-head">
-        <span>Visits per day · last 30 days</span>
-        <span className="stat-chart-sel" aria-live="polite"><strong>{fmt(sel.visits)}</strong> on {label(sel.day, { weekday: 'short', day: 'numeric', month: 'short' })}</span>
+        <span>{m.name} per day · last 30 days</span>
+        <span className="stat-chart-sel" aria-live="polite"><strong>{fmt(sel[metric])}</strong> {unit(sel[metric])} on {label(sel.day, { weekday: 'short', day: 'numeric', month: 'short' })}</span>
       </figcaption>
       <div className="stat-plot">
         <span className="stat-max" aria-hidden="true">{fmt(max)}</span>
@@ -36,8 +49,8 @@ function DailyChart({ days }) {
           {days.map((d, i) => (
             <button key={d.day} type="button" role="listitem" className={`stat-col${i === picked ? ' is-picked' : ''}`}
               onClick={() => setPicked(i)} onMouseEnter={() => setPicked(i)} onFocus={() => setPicked(i)}
-              aria-label={`${label(d.day)}: ${d.visits} visits`}>
-              <span className="stat-bar" style={{ height: d.visits ? `max(3px, ${(d.visits / max) * 100}%)` : 0 }} />
+              aria-label={`${label(d.day)}: ${d[metric]} ${unit(d[metric])}`}>
+              <span className="stat-bar" style={{ height: d[metric] ? `max(3px, ${(d[metric] / max) * 100}%)` : 0 }} />
             </button>
           ))}
         </div>
@@ -79,11 +92,17 @@ export default function Stats() {
 
   const summary = useMemo(() => {
     if (state.status !== 'ready') return null
-    const byDay = new Map(state.rows.map((r) => [r.day, r.visits]))
+    const byDay = new Map(state.rows.map((r) => [r.day, r]))
     const today = Date.parse(`${utcDay(new Date())}T00:00:00Z`)
-    const days = Array.from({ length: 30 }, (_, i) => { const day = utcDay(new Date(today - (29 - i) * DAY)); return { day, visits: byDay.get(day) ?? 0 } })
-    const sum = (list) => list.reduce((n, d) => n + d.visits, 0)
-    return { days, today: days[29].visits, week: sum(days.slice(-7)), month: sum(days), all: sum(state.rows) }
+    const days = Array.from({ length: 30 }, (_, i) => {
+      const day = utcDay(new Date(today - (29 - i) * DAY))
+      return { day, visits: byDay.get(day)?.visits ?? 0, rooms: byDay.get(day)?.rooms ?? 0 }
+    })
+    const totals = (k) => {
+      const sum = (list) => list.reduce((n, d) => n + d[k], 0)
+      return { today: days[29][k], week: sum(days.slice(-7)), month: sum(days), all: sum(state.rows) }
+    }
+    return { days, visits: totals('visits'), rooms: totals('rooms') }
   }, [state])
 
   const forget = () => { localStorage.removeItem(KEY_STORE); setKey(''); setState({ status: 'nokey' }) }
@@ -92,8 +111,8 @@ export default function Stats() {
     <PageShell narrow>
       <header className="page-heading stats-heading">
         <span className="eyebrow"><BarChart3 size={14} /> Private</span>
-        <h1>Visitors</h1>
-        <p>How many times SecretSanta was opened. Days are in UTC.</p>
+        <h1>Stats</h1>
+        <p>Visits to SecretSanta and rooms created. Days are in UTC.</p>
       </header>
 
       {state.status === 'loading' && <div className="card center muted">Loading…</div>}
@@ -103,22 +122,27 @@ export default function Stats() {
 
       {summary && (
         <>
-          <div className="stat-tiles">
-            <Tile title="Today" value={summary.today} />
-            <Tile title="Last 7 days" value={summary.week} />
-            <Tile title="Last 30 days" value={summary.month} />
-            <Tile title="All time" value={summary.all} />
-          </div>
+          {[['visits', Eye, 'Visits'], ['rooms', Gift, 'Rooms created']].map(([k, Icon, title]) => (
+            <section key={k} className={`stat-group metric-${k}`} aria-label={title}>
+              <h2 className="stat-group-title"><Icon size={16} /> {title}</h2>
+              <div className="stat-tiles">
+                <Tile title="Today" value={summary[k].today} />
+                <Tile title="Last 7 days" value={summary[k].week} />
+                <Tile title="Last 30 days" value={summary[k].month} />
+                <Tile title="All time" value={summary[k].all} />
+              </div>
+            </section>
+          ))}
 
           <div className="card"><DailyChart days={summary.days} /></div>
 
           <details className="card stat-table">
             <summary>Every day</summary>
             <table>
-              <thead><tr><th scope="col">Day</th><th scope="col">Visits</th></tr></thead>
+              <thead><tr><th scope="col">Day</th><th scope="col">Visits</th><th scope="col">Rooms</th></tr></thead>
               <tbody>
-                {state.rows.length === 0 && <tr><td colSpan={2} className="muted">No visits yet.</td></tr>}
-                {state.rows.map((r) => <tr key={r.day}><td>{label(r.day, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })}</td><td>{fmt(r.visits)}</td></tr>)}
+                {state.rows.length === 0 && <tr><td colSpan={3} className="muted">Nothing yet.</td></tr>}
+                {state.rows.map((r) => <tr key={r.day}><td>{label(r.day, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })}</td><td>{fmt(r.visits)}</td><td>{fmt(r.rooms)}</td></tr>)}
               </tbody>
             </table>
           </details>
