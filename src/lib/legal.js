@@ -1,8 +1,8 @@
 // One place for the details the Privacy Policy and Terms depend on.
 // Fill in OPERATOR_NAME and CONTACT_EMAIL before publishing; see docs/legal/README.md.
 export const LEGAL = {
-  operatorName: '[Your full name]',
-  contactEmail: '[your-contact-email]',
+  operatorName: 'Azman Irshad',
+  contactEmail: 'azmanirshad5@gmail.com',
   // Where the operator lives decides the main law that applies (see docs/legal).
   operatorLocation: 'Sri Lanka',
   effectiveDate: '21 December 2026',
