@@ -147,6 +147,15 @@ await db.exec('reset role')
 ok('visit counter adds up per day', (await db.query(`select visits from public.visit_counts where day = (now() at time zone 'utc')::date`)).rows[0]?.visits === 2)
 ok('visitors cannot read the counter', !!(await anonCall(`select * from public.visit_counts`)))
 ok('guests cannot change the counter', !!(await as('bob', `update public.visit_counts set visits = 999999`)).error)
+
+// ---- private stats page
+await db.exec('reset role')
+await db.query(`insert into public.stats_access (key_hash) values (sha256(convert_to('test-key-for-stats', 'UTF8')))`)
+const anonStats = async (key) => { await db.exec('set role anon'); try { return { rows: (await db.query(`select * from public.visit_stats($1)`, [key])).rows } } catch (e) { return { error: e.message } } finally { await db.exec('reset role') } }
+ok('stats: right key returns daily visits', (await anonStats('test-key-for-stats')).rows?.[0]?.visits === 2)
+ok('stats: wrong key is refused', /isn.t valid/.test((await anonStats('wrong-key')).error ?? ''))
+ok('stats: empty key is refused', !!(await anonStats('')).error)
+ok('stats: nobody can read the key table', !!(await as('bob', `select * from public.stats_access`)).error)
 console.log(results.join('\n'))
 const failed = results.filter(r => r.startsWith('FAIL')).length
 console.log(`${results.length - failed}/${results.length} passed`)
