@@ -117,6 +117,23 @@ for (const [n, c] of [['host', host], ['cat', cat]]) {
   await host.rpc('delete_room', { p_room: r2 })
 }
 
+// ---- 6c. return links: get back in from another device
+{
+  const phone = mk(); await phone.auth.signInAnonymously()
+  const bobMatch = (await bob.from('assignments').select('recipient_id').eq('room_id', room).single()).data?.recipient_id
+  const { data: tok } = await bob.rpc('create_return_link', { p_room: room })
+  ok('member gets a return link', typeof tok === 'string' && tok.length === 64)
+  ok('outsider cannot make a return link', deniedStrict(await eve.rpc('create_return_link', { p_room: room })))
+  ok('nobody can read return links', denied(await bob.from('return_tokens').select('*')))
+  ok('no session: cannot use a return link', deniedStrict(await nobody.rpc('use_return_link', { p_token: tok })))
+  ok('wrong return link refused', deniedStrict(await phone.rpc('use_return_link', { p_token: 'x'.repeat(64) })))
+  ok('return link opens the room on a new device', (await phone.rpc('use_return_link', { p_token: tok })).data === code)
+  ok('new device is now Bob, with his match', (await phone.from('assignments').select('recipient_id').eq('room_id', room).single()).data?.recipient_id === bobMatch)
+  ok('old device lost access', ((await bob.from('assignments').select('*').eq('room_id', room)).data ?? []).length === 0)
+  ok('same link moves Bob back', (await bob.rpc('use_return_link', { p_token: tok })).data === code && ((await bob.from('assignments').select('*').eq('room_id', room)).data ?? []).length === 1)
+  await phone.auth.signOut()
+}
+
 // ---- 7. host deletes: everything really goes
 const del = await host.rpc('delete_room', { p_room: room })
 if (del.error && /function|schema cache/i.test(del.error.message)) {
