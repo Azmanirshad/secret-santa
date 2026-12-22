@@ -68,4 +68,4 @@ The Privacy Policy (`/#/privacy`) and Terms (`/#/terms`) read the operator detai
 
 ## Credits
 
-Idea and engineering by [Azman Irshad](https://azmanirshad.github.io/azman-portfolio/). UI/UX design and testing by Claude Code.
+Idea and engineering by [Azman Irshad](https://azmanirshad.com/). UI/UX design and testing by Claude Code.
